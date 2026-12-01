@@ -1,1 +1,519 @@
-<h1>Hello World</h1>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Messenger</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d0d1a;
+            color: #00ffcc;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ffcc, 0 0 20px #ff00ff;
+            margin-bottom: 20px;
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-2px, 2px); }
+            20%, 40%, 60%, 80% { transform: translate(2px, -2px); }
+        }
+
+        .owner-form, .messaging-form, .id-form, .setup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        input, button, select {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #00ffcc;
+        }
+
+        button {
+            background: #ff00ff;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background: #cc00cc;
+            transform: scale(1.05);
+        }
+
+        .delete-button {
+            background: #ff3333;
+        }
+
+        .delete-button:hover {
+            background: #cc0000;
+        }
+
+        #canvas {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            margin: 20px auto;
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        .chat-list {
+            margin-top: 20px;
+        }
+
+        .chat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #messagingArea, #canvas, #chatList, #secretPage, #setupForm {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Matrix Messenger</h1>
+        <div class="setup-form" id="setupForm">
+            <h2>Owner Setup</h2>
+            <input type="password" id="setupFirstPassword" placeholder="Set first owner password">
+            <input type="password" id="setupSecondPassword" placeholder="Set second owner password">
+            <button onclick="setupOwner()">Setup Owner</button>
+        </div>
+        <div class="owner-form" id="ownerForm">
+            <input type="password" id="ownerPassword" placeholder="First owner password">
+            <input type="password" id="secondPassword" placeholder="Second owner password">
+            <button onclick="accessApp()">Access Messenger</button>
+        </div>
+        <div id="messagingArea">
+            <p>Send secure messages or seal time capsules!</p>
+            <div class="id-form">
+                <input type="text" id="userId" placeholder="Your ID (auto-generated)" readonly>
+
+<input type="text" id="connectId" placeholder="Connect to another person's ID">
+                <button onclick="addConnection()">Connect</button>
+            </div>
+            <div class="messaging-form">
+                <select id="recipient">
+                    <option value="">Select recipient or capsule</option>
+                </select>
+                <input type="text" id="messageText" placeholder="Your message or capsule..." maxlength="100">
+                <input type="password" id="password" placeholder="Set a password (optional for capsules)">
+                <input type="date" id="unlockDate" placeholder="Unlock date (for capsules)">
+                <button onclick="sendRegularMessage()">Send Message</button>
+                <button onclick="sendCapsule()">Seal Capsule</button>
+            </div>
+        </div>
+        <div id="secretPage">
+            <h2>Owner Secret Page</h2>
+            <button onclick="viewAllMessages()">View All Messages</button>
+            <button class="delete-button" onclick="deleteAllMessages()">Delete All Messages</button>
+        </div>
+        <canvas id="canvas"></canvas>
+        <div class="chat-list" id="chatList"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 300;
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+-=[]{}|;:,.<>?';
+        const fontSize = 10;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(0);
+        let displayData = [];
+        let showDisplayData = false;
+        let showDeleteAnimation = false;
+
+        let messages = JSON.parse(localStorage.getItem('messages')) || [];
+        let connections = JSON.parse(localStorage.getItem('connections')) || [];
+        let ownerCredentials = JSON.parse(localStorage.getItem('ownerCredentials')) || null;
+        let currentUser = localStorage.getItem('userId') || '';
+
+        // Generate unique ID
+        function generateId() {
+            return 'ID-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Initialize user ID
+        if (!currentUser) {
+            currentUser = generateId();
+            localStorage.setItem('userId', currentUser);
+            document.getElementById('userId').value = currentUser;
+        } else {
+            document.getElementById('userId').value = currentUser;
+        }
+
+        // Owner setup
+        function setupOwner() {
+            const firstPassword = document.getElementById('setupFirstPassword').value;
+            const secondPassword = document.getElementById('setupSecondPassword').value;
+            if (!firstPassword || !secondPassword) {
+                alert('Please enter both passwords.');
+                return;
+            }
+            if (firstPassword === secondPassword) {
+                alert('Passwords must be different.');
+                return;
+            }
+            const encryptedFirst = CryptoJS.AES.encrypt(firstPassword, 'master-key').toString();
+            const encryptedSecond = CryptoJS.AES.encrypt(secondPassword, 'master-key').toString();
+            ownerCredentials = { first: encryptedFirst, second: encryptedSecond };
+            localStorage.setItem('ownerCredentials', JSON.stringify(ownerCredentials));
+            document.getElementById('setupForm').style.display = 'none';
+            document.getElementById('ownerForm').style.display = 'block';
+            document.getElementById('setupFirstPassword').value = '';
+            document.getElementById('setupSecondPassword').value = '';
+            animateAction('Owner Setup Complete');
+        }
+
+// Check if owner credentials exist
+        if (ownerCredentials) {
+            document.getElementById('setupForm').style.display = 'none';
+            document.getElementById('ownerForm').style.display = 'block';
+        } else {
+            document.getElementById('setupForm').style.display = 'block';
+            document.getElementById('ownerForm').style.display = 'none';
+        }
+
+        function renderChats() {
+            const chatList = document.getElementById('chatList');
+            const recipientSelect = document.getElementById('recipient');
+            const userMessages = messages.filter(m => m.sender === currentUser || m.recipient === currentUser);
+            const chats = {};
+            userMessages.forEach(m => {
+                const otherUser = m.sender === currentUser ? m.recipient : m.sender;
+                if (!otherUser) return; // Skip capsules
+                if (!chats[otherUser]) chats[otherUser] = [];
+                chats[otherUser].push(m);
+            });
+            chatList.innerHTML = Object.keys(chats).map(user => {
+                const latestMessage = chats[user].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+                const now = new Date();
+                const canUnlock = !latestMessage.isCapsule || now >= new Date(latestMessage.date);
+                return 
+                    <div class="chat">
+                        <span>Chat with ${user} (${new Date(latestMessage.timestamp).toLocaleString()})</span>
+                        ${canUnlock ? 
+                            <input type="text" id="pass${user}" placeholder="Password (if capsule)">
+                            <button onclick="viewChat('${user}')">View</button>
+                            <button class="delete-button" onclick="deleteChat('${user}')">Delete Chat</button>
+                         : '<span>Locked Capsule</span>'}
+                    </div>;
+            }).join('');
+            recipientSelect.innerHTML = '<option value="">Select recipient or capsule</option>' + 
+                connections.map(c => <option value="${c}">${c}</option>).join('');
+        }
+
+        function addConnection() {
+            const connectId = document.getElementById('connectId').value.trim();
+            if (!connectId || connectId === currentUser) {
+                alert('Please enter a valid ID different from your own.');
+                return;
+            }
+            if (!connections.includes(connectId)) {
+                connections.push(connectId);
+                localStorage.setItem('connections', JSON.stringify(connections));
+                document.getElementById('connectId').value = '';
+                renderChats();
+                animateAction('Connection Added');
+            } else {
+                alert('This ID is already connected.');
+            }
+        }
+
+        function deleteConnection(user) {
+            connections = connections.filter(c => c !== user);
+            localStorage.setItem('connections', JSON.stringify(connections));
+            renderChats();
+            animateAction('Connection Deleted');
+        }
+
+        function sendRegularMessage() {
+            const recipient = document.getElementById('recipient').value;
+            const messageText = document.getElementById('messageText').value.trim();
+            if (!currentUser) {
+                alert('Please set your ID first.');
+                return;
+            }
+            if (!messageText || !recipient) {
+                alert('Please enter a message and select a recipient.');
+                return;
+            }
+            const message = {
+                sender: currentUser,
+                recipient: recipient,
+                timestamp: new Date().toISOString(),
+                isCapsule: false,
+
+data: CryptoJS.AES.encrypt(messageText, 'default').toString(),
+            };
+            messages.push(message);
+            localStorage.setItem('messages', JSON.stringify(messages));
+            document.getElementById('messageText').value = '';
+            renderChats();
+            animateAction('Message Sent');
+        }
+
+        function sendCapsule() {
+            const messageText = document.getElementById('messageText').value.trim();
+            const password = document.getElementById('password').value;
+            const unlockDate = document.getElementById('unlockDate').value;
+            if (!currentUser) {
+                alert('Please set your ID first.');
+                return;
+            }
+            if (!messageText || !unlockDate) {
+                alert('Please enter a message and set an unlock date for the capsule.');
+                return;
+            }
+            const message = {
+                sender: currentUser,
+                recipient: null,
+                timestamp: new Date().toISOString(),
+                isCapsule: true,
+                date: unlockDate,
+                data: CryptoJS.AES.encrypt(messageText, password || 'default').toString(),
+                password: password ? CryptoJS.AES.encrypt(password, ownerCredentials.first).toString() : null,
+            };
+            messages.push(message);
+            localStorage.setItem('messages', JSON.stringify(messages));
+            document.getElementById('messageText').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('unlockDate').value = '';
+            renderChats();
+            animateAction('Capsule Sealed');
+        }
+
+        function viewChat(user) {
+            const password = document.getElementById(pass${user}).value;
+            const chatMessages = messages.filter(m => (m.sender === currentUser && m.recipient === user) || (m.sender === user && m.recipient === currentUser));
+            let chatText = Chat with ${user}:\n\n;
+            chatMessages.forEach(m => {
+                const now = new Date();
+                const canUnlock = !m.isCapsule || now >= new Date(m.date);
+                if (!canUnlock) {
+                    chatText += Locked Capsule (Unlocks: ${new Date(m.date).toLocaleDateString()})\n;
+                    return;
+                }
+                try {
+                    const key = m.password ? CryptoJS.AES.decrypt(m.password, ownerCredentials.first).toString(CryptoJS.enc.Utf8) : 'default';
+                    const decrypted = CryptoJS.AES.decrypt(m.data, key || password).toString(CryptoJS.enc.Utf8);
+                    if (decrypted) {
+                        chatText += ${m.sender} (${new Date(m.timestamp).toLocaleString()}): ${decrypted}\n;
+                    } else {
+                        chatText += ${m.sender} (${new Date(m.timestamp).toLocaleString()}): [Wrong Password]\n;
+                    }
+                } catch (e) {
+                    chatText += ${m.sender} (${new Date(m.timestamp).toLocaleString()}): [Decryption Failed]\n;
+                }
+            });
+            alert(chatText);
+            animateAction('Chat Viewed');
+        }
+
+        function deleteChat(user) {
+            if (confirm(Delete chat with ${user}?)) {
+                messages = messages.filter(m => !((m.sender === currentUser && m.recipient === user) || (m.sender === user && m.recipient === currentUser)));
+                deleteConnection(user);
+                localStorage.setItem('messages', JSON.stringify(messages));
+                renderChats();
+                animateAction('Chat Deleted');
+            }
+        }
+
+        function accessApp() {
+            const ownerPassword = document.getElementById('ownerPassword').value;
+
+const secondPassword = document.getElementById('secondPassword').value;
+            if (!ownerCredentials) {
+                alert('Owner setup required first.');
+                return;
+            }
+            try {
+                const decryptedFirst = CryptoJS.AES.decrypt(ownerCredentials.first, 'master-key').toString(CryptoJS.enc.Utf8);
+                const decryptedSecond = CryptoJS.AES.decrypt(ownerCredentials.second, 'master-key').toString(CryptoJS.enc.Utf8);
+                if (ownerPassword === decryptedFirst && secondPassword === decryptedSecond) {
+                    document.getElementById('messagingArea').style.display = 'block';
+                    document.getElementById('canvas').style.display = 'block';
+                    document.getElementById('chatList').style.display = 'block';
+                    document.getElementById('secretPage').style.display = 'block';
+                    document.getElementById('ownerForm').style.display = 'none';
+                    document.getElementById('ownerPassword').value = '';
+                    document.getElementById('secondPassword').value = '';
+                    animateAction('Access Granted');
+                    renderChats();
+                } else {
+                    alert('Incorrect owner passwords! Both are required.');
+                    document.getElementById('ownerPassword').value = '';
+                    document.getElementById('secondPassword').value = '';
+                }
+            } catch (e) {
+                alert('Error validating passwords.');
+            }
+        }
+
+        function viewAllMessages() {
+            if (messages.length === 0) {
+                alert('No messages to display.');
+                showDisplayData = false;
+                return;
+            }
+            displayData = [];
+            messages.forEach((m, i) => {
+                let messageText = m.isCapsule ? 'Capsule' : 'Message';
+                let password = 'Not Available (Old Capsule)';
+                let decrypted = 'Encrypted (Password Required)';
+                if (m.password) {
+                    try {
+                        password = CryptoJS.AES.decrypt(m.password, ownerCredentials.first).toString(CryptoJS.enc.Utf8) || 'Decryption Failed';
+                        decrypted = CryptoJS.AES.decrypt(m.data, password).toString(CryptoJS.enc.Utf8) || 'Decryption Failed';
+                    } catch (e) {
+                        password = 'Decryption Failed';
+                        decrypted = 'Decryption Failed';
+                    }
+                } else if (!m.isCapsule) {
+                    try {
+                        decrypted = CryptoJS.AES.decrypt(m.data, 'default').toString(CryptoJS.enc.Utf8) || 'Decryption Failed';
+                    } catch (e) {
+                        decrypted = 'Decryption Failed';
+                    }
+                }
+                displayData.push(${messageText} #${i + 1});
+                displayData.push(Sender: ${m.sender || 'Unknown'});
+                displayData.push(Recipient: ${m.recipient || 'Capsule'});
+                displayData.push(Date: ${new Date(m.timestamp).toLocaleString()});
+                if (m.isCapsule) displayData.push(Unlock: ${new Date(m.date).toLocaleDateString()});
+                displayData.push(Password: ${password});
+                displayData.push(Content: ${decrypted});
+                displayData.push(Encrypted: ${m.data.slice(0, 20)}...);
+                displayData.push('');
+            });
+            showDisplayData = true;
+            animateMatrix();
+        }
+
+        function deleteAllMessages() {
+            if (confirm('Are you sure you want to permanently delete all messages and connections? This cannot be undone.')) {
+                messages = [];
+
+connections = [];
+                localStorage.setItem('messages', JSON.stringify(messages));
+                localStorage.setItem('connections', JSON.stringify(connections));
+                renderChats();
+                displayData = ['Messages Deleted', 'All Data Erased', 'Vault Cleared'];
+                showDisplayData = true;
+                showDeleteAnimation = true;
+                setTimeout(() => {
+                    showDisplayData = false;
+                    showDeleteAnimation = false;
+                    displayData = [];
+                }, 3000);
+            }
+        }
+
+        function animateMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = showDeleteAnimation ? '#ff3333' : '#00ffcc';
+            ctx.font = ${fontSize}px monospace;
+
+            if (showDisplayData && displayData.length > 0) {
+                drops.forEach((y, i) => {
+                    const text = displayData[Math.floor(Math.random() * displayData.length)];
+                    ctx.fillText(text, i * fontSize, y * fontSize);
+                    if (y * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                });
+            } else {
+                drops.forEach((y, i) => {
+                    const text = chars.charAt(Math.random() * chars.length);
+                    ctx.fillText(text, i * fontSize, y * fontSize);
+                    if (y * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                });
+            }
+
+            requestAnimationFrame(animateMatrix);
+        }
+
+        function animateAction(action) {
+            let t = 0;
+            function animate() {
+                if (t > 1) {
+                    animateMatrix();
+                    return;
+                }
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ffcc';
+                ctx.font = ${fontSize}px monospace;
+                drops.forEach((y, i) => {
+                    const text = action.split('')[Math.floor(Math.random() * action.length)] || chars.charAt(Math.floor(Math.random() * chars.length));
+                    ctx.fillText(text, i * fontSize, (y + Math.sin(t + i) * 5) * fontSize);
+                    if (y * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                });
+                t += 0.02;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        renderChats();
+        animateMatrix();
+    </script>
+</body>
+</html>
