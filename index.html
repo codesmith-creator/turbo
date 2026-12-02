@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WhatsApp Clone - Pro</title>
+<title>WhatsApp Clone - Fixed</title>
 <style>
     :root {
         --bg: #0b141a;
@@ -20,7 +21,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background: var(--bg);
         color: var(--text);
         height: 100vh;
@@ -35,10 +36,11 @@
         align-items: center;
         justify-content: center;
         background: linear-gradient(160deg, #0b141a, #1a2c34);
+        padding: 16px;
     }
     .login-card {
         background: var(--header);
-        width: 90%;
+        width: 100%;
         max-width: 400px;
         padding: 40px 32px;
         border-radius: 16px;
@@ -50,7 +52,7 @@
         font-size: 1.9rem;
         margin-bottom: 6px;
     }
-    .login-card .subtitle {
+    .subtitle {
         text-align: center;
         color: var(--muted);
         font-size: 14px;
@@ -71,7 +73,9 @@
         cursor: pointer;
         font-weight: 500;
         color: var(--muted);
-        transition: 0.2s;
+        border: none;
+        background: transparent;
+        font-size: 15px;
     }
     .tab.active {
         background: var(--green);
@@ -84,7 +88,7 @@
         color: var(--muted);
         margin-bottom: 6px;
     }
-    input, select, textarea {
+    input, textarea {
         width: 100%;
         padding: 13px 15px;
         background: var(--input);
@@ -104,11 +108,13 @@
         font-weight: 600;
         cursor: pointer;
         width: 100%;
-        transition: 0.2s;
+        transition: background 0.15s ease;
     }
     .btn:hover { background: var(--green-dark); }
     .btn-danger { background: var(--danger); }
-    .btn-danger:hover { background: #c5221f; }
+    .btn-danger:hover { background: #c53327; }
+    .btn-secondary { background: var(--input); color: var(--text); }
+    .btn-secondary:hover { background: #364752; }
     .btn-sm {
         padding: 7px 14px;
         font-size: 13px;
@@ -118,44 +124,70 @@
     .error-msg {
         color: var(--danger);
         font-size: 13px;
-        margin-top: 10px;
+        margin-top: 12px;
         text-align: center;
         min-height: 18px;
     }
 
-    /* MAIN APP */
+    /* APP LAYOUT */
     #app {
         height: 100vh;
         display: flex;
     }
-
-    /* SIDEBAR */
     #sidebar {
-        width: 380px;
+        width: 360px;
+        max-width: 100%;
         background: var(--panel);
         border-right: 1px solid #222d34;
         display: flex;
         flex-direction: column;
+        flex-shrink: 0;
     }
     #sidebar header {
         background: var(--header);
-        padding: 12px 16px;
+        padding: 10px 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         height: 60px;
+        gap: 8px;
     }
-    .user-brief strong { font-size: 16px; }
+    .user-profile-trigger {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 10px;
+        flex: 1;
+    }
+    .user-profile-trigger:hover { background: var(--input); }
+    .avatar-sm {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        color: white;
+        flex-shrink: 0;
+    }
+    .user-brief { min-width: 0; }
+    .user-brief strong { font-size: 15px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-brief small { color: var(--muted); font-size: 12px; }
-    .header-actions { display: flex; gap: 2px; }
+    .header-actions { display: flex; gap: 2px; flex-shrink: 0; }
     .icon-btn {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         background: transparent;
         border: none;
         color: var(--muted);
-        font-size: 20px;
+        font-size: 18px;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -173,7 +205,6 @@
         padding: 10px 14px;
         font-size: 14px;
     }
-
     #chatList {
         flex: 1;
         overflow-y: auto;
@@ -185,21 +216,20 @@
         padding: 12px 16px;
         cursor: pointer;
         border-bottom: 1px solid #1c272d;
-        transition: 0.15s;
     }
     .chat-item:hover, .chat-item.active {
         background: var(--input);
     }
     .avatar {
-        width: 52px;
-        height: 52px;
+        width: 50px;
+        height: 50px;
         border-radius: 50%;
         background: var(--green);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 600;
-        font-size: 18px;
+        font-size: 17px;
         color: white;
         flex-shrink: 0;
         cursor: pointer;
@@ -210,13 +240,15 @@
         display: flex;
         justify-content: space-between;
         margin-bottom: 3px;
+        gap: 8px;
     }
-    .chat-top h4 { font-size: 16px; font-weight: 500; }
-    .chat-time { font-size: 12px; color: var(--muted); }
+    .chat-top h4 { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-time { font-size: 12px; color: var(--muted); flex-shrink: 0; }
     .chat-bottom {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
     }
     .last-msg {
         font-size: 13.5px;
@@ -224,7 +256,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 210px;
+        flex: 1;
     }
     .unread {
         background: var(--green);
@@ -238,15 +270,16 @@
         align-items: center;
         justify-content: center;
         padding: 0 6px;
+        flex-shrink: 0;
     }
 
     /* MAIN AREA */
     #main {
         flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         background: var(--bg);
-        position: relative;
     }
     #chatHeader {
         background: var(--header);
@@ -254,11 +287,12 @@
         padding: 0 16px;
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 12px;
         border-bottom: 1px solid #222d34;
     }
-    #chatHeader .info { flex: 1; cursor: pointer; }
-    #chatHeader .info h3 { font-size: 16px; font-weight: 500; }
+    #mobileBackBtn { display: none; }
+    #chatHeader .info { flex: 1; min-width: 0; cursor: pointer; }
+    #chatHeader .info h3 { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #chatHeader .info small { color: var(--muted); font-size: 13px; }
 
     #messages {
@@ -283,12 +317,11 @@
         border-radius: 8px;
     }
     .msg {
-        max-width: 65%;
+        max-width: 72%;
         padding: 7px 10px 5px;
         border-radius: 8px;
         font-size: 14.5px;
         line-height: 1.4;
-        position: relative;
         margin-bottom: 2px;
         word-wrap: break-word;
     }
@@ -349,9 +382,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
     }
+    #sendBtn:hover { background: var(--green-dark); }
 
-    /* EMPTY / PROFILE / GROUP / ADMIN / SETTINGS */
     .empty-state {
         flex: 1;
         display: flex;
@@ -375,7 +409,7 @@
         border-radius: 12px;
         padding: 22px;
         margin-bottom: 20px;
-        max-width: 560px;
+        max-width: 600px;
     }
     .card h3 {
         color: var(--green);
@@ -399,8 +433,23 @@
         font-size: 28px;
         font-weight: 600;
         color: white;
+        flex-shrink: 0;
     }
     .profile-avatar.group { background: #7c3aed; }
+
+    /* EVERYONE DIRECTORY */
+    .person-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid #2a3942;
+    }
+    .person-row:last-child { border-bottom: none; }
+    .person-info { flex: 1; min-width: 0; }
+    .person-info strong { display: block; font-size: 15px; }
+    .person-info small { color: var(--muted); font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
     /* MODAL */
     .modal-overlay {
@@ -411,20 +460,27 @@
         align-items: center;
         justify-content: center;
         z-index: 200;
+        padding: 16px;
     }
     .modal {
         background: var(--header);
         border-radius: 14px;
-        padding: 28px;
-        width: 90%;
+        padding: 24px;
+        width: 100%;
         max-width: 420px;
         max-height: 85vh;
         overflow-y: auto;
     }
-    .modal h3 { margin-bottom: 18px; color: var(--green); }
-    .modal .form-group { margin-bottom: 14px; }
+    .modal h3 { margin-bottom: 14px; color: var(--green); }
+    .modal p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
     .member-list {
-        max-height: 180px;
+        max-height: 200px;
         overflow-y: auto;
         margin: 10px 0;
         border: 1px solid #2a3942;
@@ -439,49 +495,86 @@
         cursor: pointer;
     }
     .member-item:hover { background: var(--input); }
-    .member-item input { width: auto; }
+    .member-item input { width: auto; margin: 0; }
+
+    /* TOAST */
+    #toastContainer {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 300;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+    }
+    .toast {
+        background: #202c33;
+        color: var(--text);
+        border: 1px solid #2f404a;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        animation: fadeIn 0.15s ease;
+    }
+    .toast.error { border-color: var(--danger); color: #ffb4ab; }
+    .toast.success { border-color: var(--green); }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+        #sidebar { width: 100%; }
+        #app.mobile-detail #sidebar { display: none; }
+        #app:not(.mobile-detail) #main { display: none; }
+        #mobileBackBtn { display: flex; }
+        .msg { max-width: 85%; }
+    }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- LOGIN PAGE -->
 <div id="loginPage">
     <div class="login-card">
         <h1>WhatsApp</h1>
         <div class="subtitle">Matrix Edition</div>
 
         <div class="tabs">
-            <div class="tab active" id="tabLogin" onclick="switchTab('login')">Login</div>
-            <div class="tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+            <button type="button" class="tab active" id="tabLogin">Login</button>
+            <button type="button" class="tab" id="tabRegister">Register</button>
         </div>
 
         <div id="loginForm">
             <div class="form-group">
-                <label>Username</label>
+                <label for="loginUser">Username</label>
                 <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
             </div>
             <div class="form-group">
-                <label>Password</label>
+                <label for="loginPass">Password</label>
                 <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
             </div>
-            <button class="btn" onclick="doLogin()">Log in</button>
+            <button type="button" class="btn" id="loginSubmitBtn">Log in</button>
             <div class="error-msg" id="loginError"></div>
         </div>
 
         <div id="registerForm" class="hidden">
             <div class="form-group">
-                <label>Username</label>
+                <label for="regUser">Username</label>
                 <input type="text" id="regUser" placeholder="Choose username">
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="regPass" placeholder="Choose password (min 4 chars)">
+                <label for="regPass">Password</label>
+                <input type="password" id="regPass" placeholder="Enter a simple password">
             </div>
             <div class="form-group">
-                <label>Confirm Password</label>
+                <label for="regPass2">Confirm Password</label>
                 <input type="password" id="regPass2" placeholder="Confirm password">
             </div>
-            <button class="btn" onclick="doRegister()">Create account</button>
+            <button type="button" class="btn" id="regSubmitBtn">Create account</button>
             <div class="error-msg" id="regError"></div>
         </div>
     </div>
@@ -492,54 +585,70 @@
     <!-- SIDEBAR -->
     <div id="sidebar">
         <header>
-            <div class="user-brief">
-                <strong id="displayName">User</strong><br>
-                <small id="myStatus">online</small>
+            <div class="user-profile-trigger" id="myProfileTrigger" title="View my profile">
+                <div class="avatar-sm" id="myAvatar">U</div>
+                <div class="user-brief">
+                    <strong id="displayName">User</strong>
+                    <small>View my profile</small>
+                </div>
             </div>
             <div class="header-actions">
-                <button class="icon-btn" title="New Group" onclick="openCreateGroup()">👥</button>
-                <button class="icon-btn" title="New Chat" onclick="promptAddContact()">💬</button>
-                <button class="icon-btn" title="Settings" onclick="showView('settings')">⚙️</button>
-                <button class="icon-btn" title="Admin" id="adminBtn" onclick="showView('admin')" style="display:none">👑</button>
-                <button class="icon-btn" title="Logout" onclick="logout()">⏻</button>
+                <button type="button" class="icon-btn" id="everyoneBtn" title="Everyone">🌐</button>
+                <button type="button" class="icon-btn" id="newGroupBtn" title="New Group">👥</button>
+                <button type="button" class="icon-btn" id="newChatBtn" title="New Chat">💬</button>
+                <button type="button" class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+                <button type="button" class="icon-btn" id="adminBtn" title="Admin" style="display:none">👑</button>
+                <button type="button" class="icon-btn" id="logoutBtn" title="Logout">⏻</button>
             </div>
         </header>
 
         <div id="searchBox">
-            <input type="text" id="searchInput" placeholder="Search or start new chat" oninput="filterChats()">
+            <input type="text" id="searchInput" placeholder="Search or start new chat">
         </div>
 
         <div id="chatList"></div>
     </div>
 
-    <!-- MAIN -->
+    <!-- MAIN CONTENT -->
     <div id="main">
-        <!-- Empty -->
+        <!-- Empty State -->
         <div id="emptyView" class="empty-state">
             <div style="font-size:80px;margin-bottom:16px;opacity:0.25">💬</div>
             <h2>WhatsApp Web</h2>
-            <p>Select a chat or create a group to start messaging</p>
+            <p>Select a chat, view Everyone, or create a group to start messaging</p>
         </div>
 
         <!-- Chat View -->
         <div id="chatView" class="hidden" style="height:100%;display:flex;flex-direction:column;">
             <div id="chatHeader">
-                <div class="avatar" id="chatAvatar" onclick="viewCurrentProfile()">?</div>
-                <div class="info" onclick="viewCurrentProfile()">
+                <button type="button" class="icon-btn" id="mobileBackBtn" title="Back">←</button>
+                <div class="avatar" id="chatAvatar">?</div>
+                <div class="info" id="chatHeaderInfo">
                     <h3 id="chatName">Contact</h3>
                     <small id="chatStatus">online</small>
                 </div>
                 <div class="header-actions">
-                    <button class="icon-btn" title="Clear chat" onclick="clearCurrentChat()">🗑️</button>
+                    <button type="button" class="icon-btn" id="clearChatBtn" title="Clear chat">🗑️</button>
                 </div>
             </div>
 
             <div id="messages"></div>
 
             <div id="inputArea">
-                <input type="text" id="msgInput" placeholder="Type a message" autocomplete="off"
-                       onkeypress="if(event.key==='Enter') sendMessage()">
-                <button id="sendBtn" onclick="sendMessage()">➤</button>
+                <input type="text" id="msgInput" placeholder="Type a message" autocomplete="off">
+                <button type="button" id="sendBtn" title="Send">➤</button>
+            </div>
+        </div>
+
+        <!-- Everyone Directory View -->
+        <div id="everyoneView" class="panel-view hidden">
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px">
+                    <h3 style="margin-bottom:0">Everyone</h3>
+                    <button type="button" class="btn btn-secondary btn-sm" id="everyoneBackBtn">← Back</button>
+                </div>
+                <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Browse all registered users, view their profiles, or start a chat.</p>
+                <div id="everyoneList"></div>
             </div>
         </div>
 
@@ -557,7 +666,7 @@
                     <strong>About</strong><br>
                     <span style="color:var(--muted)" id="profAbout">Hey there! I am using WhatsApp.</span>
                 </div>
-                <div style="margin-bottom:12px">
+                <div style="margin-bottom:16px">
                     <strong>Joined</strong><br>
                     <span style="color:var(--muted)" id="profJoined">-</span>
                 </div>
@@ -565,7 +674,11 @@
                     <strong>Members</strong>
                     <div id="profMemberList" style="margin-top:8px"></div>
                 </div>
-                <button class="btn btn-sm" onclick="showView('empty')">← Back</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm hidden" id="profMessageBtn">Message</button>
+                    <button type="button" class="btn btn-sm hidden" id="profEditSettingsBtn">Edit Profile</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="profBackBtn">← Back</button>
+                </div>
             </div>
         </div>
 
@@ -574,7 +687,10 @@
             <div class="card">
                 <h3>👑 Admin Panel</h3>
                 <p style="color:var(--muted);margin-bottom:14px">Full control over users, groups and messages</p>
-                <button class="btn btn-danger btn-sm" onclick="wipeEverything()">Delete Everything</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-danger btn-sm" id="wipeBtn">Delete Everything</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="adminBackBtn">← Back</button>
+                </div>
             </div>
             <div class="card">
                 <h3>All Users</h3>
@@ -597,15 +713,16 @@
                 <div style="margin-bottom:14px">
                     <strong>My ID</strong><br>
                     <span style="color:var(--muted)" id="setId"></span>
-                    <button class="btn btn-sm" style="margin-left:10px" onclick="copyMyId()">Copy</button>
+                    <button type="button" class="btn btn-sm" id="copyIdBtn" style="margin-left:10px">Copy</button>
                 </div>
                 <div class="form-group">
-                    <label>About</label>
+                    <label for="setAbout">About</label>
                     <input type="text" id="setAbout" placeholder="Hey there! I am using WhatsApp.">
                 </div>
-                <button class="btn btn-sm" onclick="saveAbout()">Save About</button>
-                <br><br>
-                <button class="btn btn-sm" onclick="showView('empty')">← Back</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm" id="saveAboutBtn">Save About</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="settingsBackBtn">← Back</button>
+                </div>
             </div>
         </div>
     </div>
@@ -616,19 +733,53 @@
     <div class="modal">
         <h3>Create New Group</h3>
         <div class="form-group">
-            <label>Group Name</label>
+            <label for="groupName">Group Name</label>
             <input type="text" id="groupName" placeholder="Enter group name">
         </div>
         <div class="form-group">
             <label>Select Members</label>
             <div class="member-list" id="memberSelectList"></div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="btn" onclick="createGroup()">Create Group</button>
-            <button class="btn btn-sm" style="background:var(--input)" onclick="closeGroupModal()">Cancel</button>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelGroupBtn">Cancel</button>
+            <button type="button" class="btn btn-sm" id="createGroupBtn">Create Group</button>
         </div>
     </div>
 </div>
+
+<!-- NEW CHAT MODAL -->
+<div id="newChatModal" class="modal-overlay hidden">
+    <div class="modal">
+        <h3>Start New Chat</h3>
+        <div class="form-group">
+            <label for="newChatUsername">Username</label>
+            <input type="text" id="newChatUsername" placeholder="Enter username or pick below">
+        </div>
+        <div class="error-msg" id="newChatError" style="margin-top:0;margin-bottom:8px;text-align:left"></div>
+        <div class="form-group" style="margin-bottom:0">
+            <label>Registered Users</label>
+            <div class="member-list" id="newChatUserList"></div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelNewChatBtn">Cancel</button>
+            <button type="button" class="btn btn-sm" id="confirmNewChatBtn">Start Chat</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <p id="confirmMessage"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="confirmCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmOkBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer"></div>
 
 <script>
 // ================== CONFIG ==================
@@ -637,25 +788,66 @@ const ADMIN_PASS = "11";
 // ============================================
 
 let currentUser = null;
-let activeChat = null; // { type: 'user'|'group', id: string }
+let activeChat = null; // { type: 'user' | 'group', id: string }
+let confirmCallback = null;
 
-let users    = JSON.parse(localStorage.getItem('wa_users')    || '{}');
-let groups   = JSON.parse(localStorage.getItem('wa_groups')   || '{}');
-let messages = JSON.parse(localStorage.getItem('wa_messages') || '[]');
-let contacts = JSON.parse(localStorage.getItem('wa_contacts') || '{}');
+function readStorage(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+        return fallback;
+    }
+}
+
+function writeStorage(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+        // Fallback: keep state in memory when storage is unavailable
+    }
+}
+
+let users    = readStorage('wa_users', {});
+let groups   = readStorage('wa_groups', {});
+let messages = readStorage('wa_messages', []);
+let contacts = readStorage('wa_contacts', {});
 
 function save() {
-    localStorage.setItem('wa_users', JSON.stringify(users));
-    localStorage.setItem('wa_groups', JSON.stringify(groups));
-    localStorage.setItem('wa_messages', JSON.stringify(messages));
-    localStorage.setItem('wa_contacts', JSON.stringify(contacts));
+    writeStorage('wa_users', users);
+    writeStorage('wa_groups', groups);
+    writeStorage('wa_messages', messages);
+    writeStorage('wa_contacts', contacts);
 }
 
 function uid() {
-    return 'ID-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+    return 'ID-' + Math.random().toString(36).slice(2, 10).toUpperCase();
 }
 
-// ---------- LOGIN / REGISTER ----------
+function showToast(msg, type = '') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+        el.remove();
+    }, 2800);
+}
+
+function openConfirmModal(title, message, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onConfirm;
+    document.getElementById('confirmModal').classList.remove('hidden');
+}
+
+function closeConfirmModal() {
+    confirmCallback = null;
+    document.getElementById('confirmModal').classList.add('hidden');
+}
+
+// ---------- AUTH ----------
 function switchTab(type) {
     document.getElementById('tabLogin').classList.toggle('active', type === 'login');
     document.getElementById('tabRegister').classList.toggle('active', type === 'register');
@@ -671,11 +863,10 @@ function doRegister() {
     const p2 = document.getElementById('regPass2').value;
     const err = document.getElementById('regError');
 
-    if (!u || !p) return err.textContent = 'Please fill all fields';
-    if (u.length < 3) return err.textContent = 'Username must be at least 3 characters';
-    if (p.length < 4) return err.textContent = 'Password must be at least 4 characters';
-    if (p !== p2) return err.textContent = 'Passwords do not match';
-    if (users[u] || u === ADMIN_USER) return err.textContent = 'Username already taken';
+    if (!u || !p) { err.textContent = 'Please fill all fields'; return; }
+    if (u.length < 2) { err.textContent = 'Username must be at least 2 characters'; return; }
+    if (p !== p2) { err.textContent = 'Passwords do not match'; return; }
+    if (users[u] || u === ADMIN_USER) { err.textContent = 'Username already taken'; return; }
 
     users[u] = {
         password: p,
@@ -686,10 +877,14 @@ function doRegister() {
     contacts[u] = [];
     save();
     err.textContent = '';
-    alert('Account created successfully! Please login.');
+    document.getElementById('regUser').value = '';
+    document.getElementById('regPass').value = '';
+    document.getElementById('regPass2').value = '';
+    showToast('Account created! Please log in.', 'success');
     switchTab('login');
     document.getElementById('loginUser').value = u;
     document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass').focus();
 }
 
 function doLogin() {
@@ -697,16 +892,15 @@ function doLogin() {
     const p = document.getElementById('loginPass').value;
     const err = document.getElementById('loginError');
 
-    if (!u || !p) return err.textContent = 'Please enter username and password';
+    if (!u || !p) { err.textContent = 'Please enter username and password'; return; }
 
-    // Admin
     if (u === ADMIN_USER && p === ADMIN_PASS) {
         currentUser = { username: ADMIN_USER, isAdmin: true, id: 'ADMIN', about: 'Administrator' };
+        if (!contacts[ADMIN_USER]) contacts[ADMIN_USER] = [];
         enterApp();
         return;
     }
 
-    // Normal user
     if (users[u] && users[u].password === p) {
         currentUser = {
             username: u,
@@ -719,6 +913,7 @@ function doLogin() {
         enterApp();
         return;
     }
+
     err.textContent = 'Incorrect username or password';
 }
 
@@ -726,6 +921,7 @@ function enterApp() {
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     document.getElementById('displayName').textContent = currentUser.username + (currentUser.isAdmin ? ' (Admin)' : '');
+    document.getElementById('myAvatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
     document.getElementById('adminBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
     renderChatList();
     showView('empty');
@@ -735,6 +931,7 @@ function logout() {
     currentUser = null;
     activeChat = null;
     document.getElementById('app').classList.add('hidden');
+    document.getElementById('app').classList.remove('mobile-detail');
     document.getElementById('loginPage').classList.remove('hidden');
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
@@ -743,13 +940,24 @@ function logout() {
 
 // ---------- VIEWS ----------
 function showView(name) {
-    ['emptyView', 'chatView', 'profileView', 'adminView', 'settingsView'].forEach(id => {
+    ['emptyView', 'chatView', 'everyoneView', 'profileView', 'adminView', 'settingsView'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
     });
 
+    const appEl = document.getElementById('app');
+    if (name === 'empty') {
+        appEl.classList.remove('mobile-detail');
+    } else {
+        appEl.classList.add('mobile-detail');
+    }
+
     if (name === 'chat' && activeChat) {
-        document.getElementById('chatView').classList.remove('hidden');
-        document.getElementById('chatView').style.display = 'flex';
+        const el = document.getElementById('chatView');
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
+    } else if (name === 'everyone') {
+        document.getElementById('everyoneView').classList.remove('hidden');
+        renderEveryone();
     } else if (name === 'profile') {
         document.getElementById('profileView').classList.remove('hidden');
     } else if (name === 'admin') {
@@ -765,24 +973,108 @@ function showView(name) {
     }
 }
 
-// ---------- CHAT LIST ----------
-function getChatKey(type, id) {
-    return type + ':' + id;
+// ---------- EVERYONE DIRECTORY ----------
+function getAllAccountNames() {
+    const set = new Set(Object.keys(users));
+    set.add(ADMIN_USER);
+    return Array.from(set).sort();
 }
 
+function renderEveryone() {
+    if (!currentUser) return;
+    const container = document.getElementById('everyoneList');
+    container.innerHTML = '';
+
+    const allNames = getAllAccountNames();
+    allNames.forEach(name => {
+        const isMe = name === currentUser.username;
+        const isAdmin = name === ADMIN_USER;
+        const about = isAdmin
+            ? 'Administrator'
+            : (users[name]?.about || 'Hey there! I am using WhatsApp.');
+
+        const row = document.createElement('div');
+        row.className = 'person-row';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.style.width = '44px';
+        avatar.style.height = '44px';
+        avatar.style.fontSize = '15px';
+        avatar.textContent = name.slice(0, 2).toUpperCase();
+        avatar.addEventListener('click', () => viewProfile('user', name));
+
+        const info = document.createElement('div');
+        info.className = 'person-info';
+        const title = document.createElement('strong');
+        title.textContent = name + (isMe ? ' (You)' : '') + (isAdmin ? ' [Admin]' : '');
+        const sub = document.createElement('small');
+        sub.textContent = about;
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'person-actions';
+
+        const profBtn = document.createElement('button');
+        profBtn.type = 'button';
+        profBtn.className = 'btn btn-secondary btn-sm';
+        profBtn.textContent = 'Profile';
+        profBtn.addEventListener('click', () => viewProfile('user', name));
+        actions.appendChild(profBtn);
+
+        if (!isMe) {
+            const msgBtn = document.createElement('button');
+            msgBtn.type = 'button';
+            msgBtn.className = 'btn btn-sm';
+            msgBtn.textContent = 'Message';
+            msgBtn.addEventListener('click', () => addContact(name));
+            actions.appendChild(msgBtn);
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(info);
+        row.appendChild(actions);
+        container.appendChild(row);
+    });
+}
+
+// ---------- MESSAGE MATCHING ----------
+function isMessageInChat(m, type, id) {
+    if (type === 'group') {
+        return m.chatType === 'group' && m.chatId === id;
+    }
+    return m.chatType === 'user' && (
+        (m.from === currentUser.username && m.chatId === id) ||
+        (m.from === id && m.chatId === currentUser.username)
+    );
+}
+
+// ---------- CHAT LIST ----------
 function renderChatList(filter = '') {
+    if (!currentUser) return;
     const box = document.getElementById('chatList');
     box.innerHTML = '';
 
     const items = [];
+    const userContacts = new Set(contacts[currentUser.username] || []);
 
-    // Direct chats
-    const myContacts = contacts[currentUser.username] || [];
-    myContacts.forEach(name => {
-        items.push({ type: 'user', id: name, name: name });
+    messages.forEach(m => {
+        if (m.chatType === 'user') {
+            if (m.from === currentUser.username && m.chatId !== currentUser.username) {
+                userContacts.add(m.chatId);
+            } else if (m.chatId === currentUser.username && m.from !== currentUser.username) {
+                userContacts.add(m.from);
+            }
+        }
     });
 
-    // Groups
+    userContacts.forEach(name => {
+        if (users[name] || name === ADMIN_USER) {
+            items.push({ type: 'user', id: name, name: name });
+        }
+    });
+
     Object.keys(groups).forEach(gid => {
         const g = groups[gid];
         if (g.members.includes(currentUser.username) || currentUser.isAdmin) {
@@ -790,62 +1082,76 @@ function renderChatList(filter = '') {
         }
     });
 
-    // Sort by last message
     items.sort((a, b) => {
         const lastA = getLastMessage(a.type, a.id);
         const lastB = getLastMessage(b.type, b.id);
-        return (lastB?.time || 0) - (lastA?.time || 0);
+        return (lastB ? lastB.time : 0) - (lastA ? lastA.time : 0);
     });
 
-    items.forEach(item => {
-        if (filter && !item.name.toLowerCase().includes(filter)) return;
+    const filtered = items.filter(item => !filter || item.name.toLowerCase().includes(filter));
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:24px 16px;text-align:center;color:var(--muted);font-size:14px;';
+        empty.textContent = filter ? 'No matching chats' : 'No chats yet. Click 🌐 Everyone or 💬 New Chat to start messaging.';
+        box.appendChild(empty);
+        return;
+    }
 
+    filtered.forEach(item => {
         const last = getLastMessage(item.type, item.id);
         const unread = countUnread(item.type, item.id);
         const isActive = activeChat && activeChat.type === item.type && activeChat.id === item.id;
 
         const div = document.createElement('div');
         div.className = 'chat-item' + (isActive ? ' active' : '');
-        div.onclick = () => openChat(item.type, item.id);
+        div.addEventListener('click', () => openChat(item.type, item.id));
 
         const timeStr = last ? formatTime(last.time) : '';
         let preview = 'No messages yet';
         if (last) {
-            const prefix = last.from === currentUser.username ? 'You: ' : (item.type === 'group' ? last.from + ': ' : '');
+            const prefix = last.from === currentUser.username ? 'You: ' :
+                           (item.type === 'group' ? last.from + ': ' : '');
             preview = prefix + last.text;
         }
 
-        div.innerHTML = `
-            <div class="avatar \( {item.type === 'group' ? 'group' : ''}" onclick="event.stopPropagation(); viewProfile(' \){item.type}', '${item.id}')">
-                ${item.type === 'group' ? '👥' : item.name.slice(0,2).toUpperCase()}
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar' + (item.type === 'group' ? ' group' : '');
+        avatar.textContent = item.type === 'group' ? '👥' : item.name.slice(0, 2).toUpperCase();
+        avatar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            viewProfile(item.type, item.id);
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'chat-meta';
+        meta.innerHTML = `
+            <div class="chat-top">
+                <h4>${escapeHtml(item.name)}</h4>
+                <span class="chat-time">${escapeHtml(timeStr)}</span>
             </div>
-            <div class="chat-meta">
-                <div class="chat-top">
-                    <h4>${item.name}</h4>
-                    <span class="chat-time">${timeStr}</span>
-                </div>
-                <div class="chat-bottom">
-                    <span class="last-msg">${preview}</span>
-                    \( {unread > 0 ? `<span class="unread"> \){unread}</span>` : ''}
-                </div>
+            <div class="chat-bottom">
+                <span class="last-msg">${escapeHtml(preview)}</span>
+                ${unread > 0 ? `<span class="unread">${unread}</span>` : ''}
             </div>
         `;
+
+        div.appendChild(avatar);
+        div.appendChild(meta);
         box.appendChild(div);
     });
 }
 
 function getLastMessage(type, id) {
     return messages
-        .filter(m => m.chatType === type && m.chatId === id)
+        .filter(m => isMessageInChat(m, type, id))
         .sort((a, b) => b.time - a.time)[0];
 }
 
 function countUnread(type, id) {
-    return messages.filter(m => 
-        m.chatType === type && 
-        m.chatId === id && 
-        m.from !== currentUser.username && 
-        !m.readBy?.includes(currentUser.username)
+    return messages.filter(m =>
+        isMessageInChat(m, type, id) &&
+        m.from !== currentUser.username &&
+        !(m.readBy || []).includes(currentUser.username)
     ).length;
 }
 
@@ -857,28 +1163,29 @@ function filterChats() {
 function openChat(type, id) {
     activeChat = { type, id };
 
-    // Mark as read
+    let changed = false;
     messages.forEach(m => {
-        if (m.chatType === type && m.chatId === id && m.from !== currentUser.username) {
+        if (isMessageInChat(m, type, id) && m.from !== currentUser.username) {
             if (!m.readBy) m.readBy = [];
             if (!m.readBy.includes(currentUser.username)) {
                 m.readBy.push(currentUser.username);
+                changed = true;
             }
         }
     });
-    save();
+    if (changed) save();
 
-    const name = type === 'group' ? (groups[id]?.name || id) : id;
+    const name = type === 'group' ? (groups[id]?.name || 'Group') : id;
     document.getElementById('chatName').textContent = name;
-    document.getElementById('chatAvatar').textContent = type === 'group' ? '👥' : name.slice(0,2).toUpperCase();
+    document.getElementById('chatAvatar').textContent = type === 'group' ? '👥' : name.slice(0, 2).toUpperCase();
     document.getElementById('chatAvatar').className = 'avatar' + (type === 'group' ? ' group' : '');
-    document.getElementById('chatStatus').textContent = type === 'group' 
-        ? (groups[id]?.members.length || 0) + ' members' 
+    document.getElementById('chatStatus').textContent = type === 'group'
+        ? (groups[id]?.members?.length || 0) + ' members'
         : 'online';
 
     showView('chat');
     renderMessages();
-    renderChatList();
+    filterChats();
     document.getElementById('msgInput').focus();
 }
 
@@ -889,7 +1196,7 @@ function renderMessages() {
     if (!activeChat) return;
 
     const chatMsgs = messages
-        .filter(m => m.chatType === activeChat.type && m.chatId === activeChat.id)
+        .filter(m => isMessageInChat(m, activeChat.type, activeChat.id))
         .sort((a, b) => a.time - b.time);
 
     let lastDate = '';
@@ -899,7 +1206,7 @@ function renderMessages() {
             lastDate = d;
             const sep = document.createElement('div');
             sep.className = 'date-sep';
-            sep.innerHTML = `<span>${formatDate(m.time)}</span>`;
+            sep.innerHTML = `<span>${escapeHtml(formatDate(m.time))}</span>`;
             box.appendChild(sep);
         }
 
@@ -909,20 +1216,20 @@ function renderMessages() {
 
         let senderLabel = '';
         if (activeChat.type === 'group' && !isSent) {
-            senderLabel = `<div class="sender-name">${m.from}</div>`;
+            senderLabel = `<div class="sender-name">${escapeHtml(m.from)}</div>`;
         }
 
         const time = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         let ticks = '';
         if (isSent) {
-            const read = m.readBy && m.readBy.length > 0;
+            const read = (m.readBy || []).length > 0;
             ticks = `<span class="ticks ${read ? 'read' : ''}">✓✓</span>`;
         }
 
         div.innerHTML = `
             ${senderLabel}
-            ${m.text}
-            <div class="meta">${time} ${ticks}</div>
+            ${escapeHtml(m.text)}
+            <div class="meta">${escapeHtml(time)} ${ticks}</div>
         `;
         box.appendChild(div);
     });
@@ -930,7 +1237,8 @@ function renderMessages() {
 }
 
 function sendMessage() {
-    const text = document.getElementById('msgInput').value.trim();
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
     if (!text || !activeChat) return;
 
     messages.push({
@@ -943,28 +1251,71 @@ function sendMessage() {
         readBy: []
     });
     save();
-    document.getElementById('msgInput').value = '';
+    input.value = '';
     renderMessages();
-    renderChatList();
+    filterChats();
 }
 
 // ---------- CONTACTS ----------
-function promptAddContact() {
-    const name = prompt('Enter username to chat with:');
-    if (!name) return;
-    addContact(name.trim().toLowerCase());
+function openNewChatModal() {
+    document.getElementById('newChatUsername').value = '';
+    document.getElementById('newChatError').textContent = '';
+
+    const list = document.getElementById('newChatUserList');
+    list.innerHTML = '';
+    const others = getAllAccountNames().filter(u => u !== currentUser.username);
+    if (others.length === 0) {
+        list.innerHTML = '<div style="padding:14px;color:var(--muted)">No other users registered yet</div>';
+    } else {
+        others.forEach(u => {
+            const item = document.createElement('div');
+            item.className = 'member-item';
+            item.style.justifyContent = 'space-between';
+            const label = document.createElement('span');
+            label.textContent = u + (u === ADMIN_USER ? ' (Admin)' : '');
+            const hint = document.createElement('small');
+            hint.style.color = 'var(--green)';
+            hint.textContent = 'Chat →';
+            item.appendChild(label);
+            item.appendChild(hint);
+            item.addEventListener('click', () => {
+                closeNewChatModal();
+                addContact(u);
+            });
+            list.appendChild(item);
+        });
+    }
+
+    document.getElementById('newChatModal').classList.remove('hidden');
+    document.getElementById('newChatUsername').focus();
+}
+
+function closeNewChatModal() {
+    document.getElementById('newChatModal').classList.add('hidden');
+}
+
+function submitNewChat() {
+    const name = document.getElementById('newChatUsername').value.trim().toLowerCase();
+    const err = document.getElementById('newChatError');
+    if (!name || name === currentUser.username) {
+        err.textContent = 'Enter a valid username other than yourself';
+        return;
+    }
+    if (!users[name] && name !== ADMIN_USER) {
+        err.textContent = 'User not found';
+        return;
+    }
+    closeNewChatModal();
+    addContact(name);
 }
 
 function addContact(name) {
-    if (!name || name === currentUser.username) return alert('Invalid username');
-    if (!users[name] && name !== ADMIN_USER) return alert('User not found');
-
     const list = contacts[currentUser.username] || [];
     if (!list.includes(name)) {
         list.push(name);
         contacts[currentUser.username] = list;
     }
-    // mutual
+
     if (name !== ADMIN_USER) {
         if (!contacts[name]) contacts[name] = [];
         if (!contacts[name].includes(currentUser.username)) {
@@ -980,22 +1331,26 @@ function openCreateGroup() {
     const list = document.getElementById('memberSelectList');
     list.innerHTML = '';
 
-    const allUsers = Object.keys(users);
-    if (allUsers.length === 0) {
-        list.innerHTML = '<div style="padding:12px;color:var(--muted)">No users available</div>';
+    const otherUsers = Object.keys(users).filter(u => u !== currentUser.username);
+    if (otherUsers.length === 0) {
+        list.innerHTML = '<div style="padding:14px;color:var(--muted)">No other users registered yet</div>';
     } else {
-        allUsers.forEach(u => {
-            if (u === currentUser.username) return;
-            list.innerHTML += `
-                <label class="member-item">
-                    <input type="checkbox" value="${u}">
-                    <span>${u}</span>
-                </label>
-            `;
+        otherUsers.forEach(u => {
+            const label = document.createElement('label');
+            label.className = 'member-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = u;
+            const span = document.createElement('span');
+            span.textContent = u;
+            label.appendChild(cb);
+            label.appendChild(span);
+            list.appendChild(label);
         });
     }
     document.getElementById('groupName').value = '';
     document.getElementById('groupModal').classList.remove('hidden');
+    document.getElementById('groupName').focus();
 }
 
 function closeGroupModal() {
@@ -1004,10 +1359,16 @@ function closeGroupModal() {
 
 function createGroup() {
     const name = document.getElementById('groupName').value.trim();
-    if (!name) return alert('Please enter group name');
+    if (!name) {
+        showToast('Please enter a group name', 'error');
+        return;
+    }
 
     const checked = [...document.querySelectorAll('#memberSelectList input:checked')].map(c => c.value);
-    if (checked.length === 0) return alert('Select at least one member');
+    if (checked.length === 0) {
+        showToast('Select at least one member', 'error');
+        return;
+    }
 
     const members = [currentUser.username, ...checked];
     const gid = 'G-' + Date.now();
@@ -1021,11 +1382,13 @@ function createGroup() {
     save();
     closeGroupModal();
     openChat('group', gid);
-    renderChatList();
 }
 
 // ---------- PROFILE ----------
+let profileTarget = null;
+
 function viewProfile(type, id) {
+    profileTarget = { type, id };
     const avatar = document.getElementById('profAvatar');
     const nameEl = document.getElementById('profName');
     const idEl = document.getElementById('profId');
@@ -1033,6 +1396,11 @@ function viewProfile(type, id) {
     const joinedEl = document.getElementById('profJoined');
     const membersBox = document.getElementById('profMembers');
     const memberList = document.getElementById('profMemberList');
+    const msgBtn = document.getElementById('profMessageBtn');
+    const editBtn = document.getElementById('profEditSettingsBtn');
+
+    msgBtn.classList.add('hidden');
+    editBtn.classList.add('hidden');
 
     if (type === 'group') {
         const g = groups[id];
@@ -1044,11 +1412,19 @@ function viewProfile(type, id) {
         aboutEl.textContent = 'Created by ' + g.createdBy;
         joinedEl.textContent = new Date(g.created).toLocaleDateString();
         membersBox.classList.remove('hidden');
-        memberList.innerHTML = g.members.map(m => `<div style="padding:4px 0">• ${m}</div>`).join('');
+        memberList.innerHTML = '';
+        g.members.forEach(m => {
+            const row = document.createElement('div');
+            row.style.padding = '4px 0';
+            row.textContent = '• ' + m + (m === currentUser.username ? ' (You)' : '');
+            memberList.appendChild(row);
+        });
     } else {
+        const isMe = id === currentUser.username;
         avatar.className = 'profile-avatar';
-        avatar.textContent = id.slice(0,2).toUpperCase();
-        nameEl.textContent = id;
+        avatar.textContent = id.slice(0, 2).toUpperCase();
+        nameEl.textContent = id + (isMe ? ' (You)' : '');
+
         if (id === ADMIN_USER) {
             idEl.textContent = 'ADMIN';
             aboutEl.textContent = 'Administrator';
@@ -1057,112 +1433,222 @@ function viewProfile(type, id) {
             idEl.textContent = users[id].id;
             aboutEl.textContent = users[id].about || 'Hey there! I am using WhatsApp.';
             joinedEl.textContent = new Date(users[id].joined).toLocaleDateString();
+        } else {
+            idEl.textContent = '-';
+            aboutEl.textContent = '-';
+            joinedEl.textContent = '-';
         }
         membersBox.classList.add('hidden');
+
+        if (isMe) {
+            editBtn.classList.remove('hidden');
+        } else {
+            msgBtn.classList.remove('hidden');
+        }
     }
     showView('profile');
 }
 
 function viewCurrentProfile() {
-    if (!activeChat) return;
-    viewProfile(activeChat.type, activeChat.id);
+    if (activeChat) viewProfile(activeChat.type, activeChat.id);
 }
 
-// ---------- CLEAR / DELETE ----------
+// ---------- CLEAR CHAT ----------
 function clearCurrentChat() {
     if (!activeChat) return;
-    if (!confirm('Clear this chat?')) return;
-    messages = messages.filter(m => !(m.chatType === activeChat.type && m.chatId === activeChat.id));
-    save();
-    renderMessages();
-    renderChatList();
+    openConfirmModal('Clear Chat', 'Clear all messages in this chat?', () => {
+        messages = messages.filter(m => !isMessageInChat(m, activeChat.type, activeChat.id));
+        save();
+        renderMessages();
+        filterChats();
+        showToast('Chat cleared', 'success');
+    });
 }
 
 // ---------- SETTINGS ----------
 function saveAbout() {
     const about = document.getElementById('setAbout').value.trim();
-    if (currentUser.isAdmin) {
-        currentUser.about = about;
-    } else if (users[currentUser.username]) {
-        users[currentUser.username].about = about;
-        currentUser.about = about;
+    currentUser.about = about || 'Hey there! I am using WhatsApp.';
+
+    if (!currentUser.isAdmin && users[currentUser.username]) {
+        users[currentUser.username].about = currentUser.about;
         save();
     }
-    alert('About updated');
+    showToast('About updated successfully', 'success');
 }
 
 function copyMyId() {
-    navigator.clipboard.writeText(currentUser.id);
-    alert('ID copied');
+    const text = currentUser.id;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('ID copied to clipboard', 'success');
+        }).catch(() => fallbackCopy(text));
+    } else {
+        fallbackCopy(text);
+    }
+}
+
+function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('ID copied to clipboard', 'success');
+    } catch (e) {
+        showToast('Could not copy ID', 'error');
+    }
+    ta.remove();
 }
 
 // ---------- ADMIN ----------
 function renderAdmin() {
-    // Users
-    let html = '<table style="width:100%;font-size:14px"><tr><th>User</th><th>Joined</th><th>Action</th></tr>';
-    html += `<tr><td>aa (Admin)</td><td>-</td><td>-</td></tr>`;
-    Object.keys(users).forEach(u => {
-        html += `<tr>
-            <td>${u}</td>
-            <td>${new Date(users[u].joined).toLocaleDateString()}</td>
-            <td><button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u}')">Delete</button></td>
-        </tr>`;
-    });
-    html += '</table>';
-    document.getElementById('usersTable').innerHTML = html;
+    const usersTable = document.getElementById('usersTable');
+    usersTable.innerHTML = '';
 
-    // Groups
-    let ghtml = '';
-    Object.keys(groups).forEach(gid => {
-        const g = groups[gid];
-        ghtml += `<div style="padding:10px 0;border-bottom:1px solid #2a3942">
-            <strong>\( {g.name}</strong> ( \){g.members.length} members)<br>
-            <small style="color:var(--muted)">Created by ${g.createdBy}</small>
-            <button class="btn btn-danger btn-sm" style="float:right" onclick="adminDeleteGroup('${gid}')">Delete</button>
-        </div>`;
+    const table = document.createElement('table');
+    table.style.cssText = 'width:100%;font-size:14px;border-collapse:collapse';
+    table.innerHTML = `
+        <tr style="color:var(--muted)">
+            <th style="text-align:left;padding:8px 0">User</th>
+            <th style="text-align:left;padding:8px 0">Joined</th>
+            <th style="text-align:left;padding:8px 0">Action</th>
+        </tr>
+        <tr>
+            <td style="padding:8px 0">aa (Admin)</td>
+            <td style="padding:8px 0">-</td>
+            <td style="padding:8px 0">-</td>
+        </tr>
+    `;
+
+    Object.keys(users).forEach(u => {
+        const tr = document.createElement('tr');
+        const tdUser = document.createElement('td');
+        tdUser.style.padding = '8px 0';
+        tdUser.textContent = u;
+
+        const tdJoined = document.createElement('td');
+        tdJoined.style.padding = '8px 0';
+        tdJoined.textContent = new Date(users[u].joined).toLocaleDateString();
+
+        const tdAction = document.createElement('td');
+        tdAction.style.padding = '8px 0';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-danger btn-sm';
+        btn.textContent = 'Delete';
+        btn.addEventListener('click', () => adminDeleteUser(u));
+        tdAction.appendChild(btn);
+
+        tr.appendChild(tdUser);
+        tr.appendChild(tdJoined);
+        tr.appendChild(tdAction);
+        table.appendChild(tr);
     });
-    document.getElementById('groupsTable').innerHTML = ghtml || '<p style="color:var(--muted)">No groups</p>';
+    usersTable.appendChild(table);
+
+    const groupsTable = document.getElementById('groupsTable');
+    groupsTable.innerHTML = '';
+    const gids = Object.keys(groups);
+    if (gids.length === 0) {
+        groupsTable.innerHTML = '<p style="color:var(--muted)">No groups created yet</p>';
+        return;
+    }
+
+    gids.forEach(gid => {
+        const g = groups[gid];
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:12px 0;border-bottom:1px solid #2a3942;display:flex;justify-content:space-between;align-items:center;gap:12px';
+
+        const info = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = g.name;
+        const count = document.createTextNode(' (' + g.members.length + ' members)');
+        const br = document.createElement('br');
+        const creator = document.createElement('small');
+        creator.style.color = 'var(--muted)';
+        creator.textContent = 'Created by ' + g.createdBy;
+        info.appendChild(title);
+        info.appendChild(count);
+        info.appendChild(br);
+        info.appendChild(creator);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => adminDeleteGroup(gid));
+
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        groupsTable.appendChild(row);
+    });
 }
 
 function adminDeleteUser(u) {
-    if (!confirm('Delete user ' + u + '?')) return;
-    delete users[u];
-    delete contacts[u];
-    messages = messages.filter(m => m.from !== u && m.chatId !== u);
-    Object.keys(contacts).forEach(k => {
-        contacts[k] = (contacts[k] || []).filter(c => c !== u);
+    openConfirmModal('Delete User', `Delete user "${u}" and all their data?`, () => {
+        delete users[u];
+        delete contacts[u];
+        messages = messages.filter(m => m.from !== u && !(m.chatType === 'user' && m.chatId === u));
+
+        Object.keys(contacts).forEach(k => {
+            contacts[k] = (contacts[k] || []).filter(c => c !== u);
+        });
+        Object.keys(groups).forEach(gid => {
+            groups[gid].members = groups[gid].members.filter(m => m !== u);
+        });
+
+        save();
+        renderAdmin();
+        filterChats();
+        if (activeChat && activeChat.type === 'user' && activeChat.id === u) {
+            activeChat = null;
+            showView('empty');
+        }
+        showToast(`Deleted user "${u}"`, 'success');
     });
-    Object.keys(groups).forEach(gid => {
-        groups[gid].members = groups[gid].members.filter(m => m !== u);
-    });
-    save();
-    renderAdmin();
-    renderChatList();
 }
 
 function adminDeleteGroup(gid) {
-    if (!confirm('Delete this group?')) return;
-    delete groups[gid];
-    messages = messages.filter(m => !(m.chatType === 'group' && m.chatId === gid));
-    save();
-    renderAdmin();
-    renderChatList();
-    if (activeChat?.type === 'group' && activeChat.id === gid) {
-        activeChat = null;
-        showView('empty');
-    }
+    openConfirmModal('Delete Group', 'Delete this group and all its messages?', () => {
+        delete groups[gid];
+        messages = messages.filter(m => !(m.chatType === 'group' && m.chatId === gid));
+        save();
+        renderAdmin();
+        filterChats();
+
+        if (activeChat && activeChat.type === 'group' && activeChat.id === gid) {
+            activeChat = null;
+            showView('empty');
+        }
+        showToast('Group deleted', 'success');
+    });
 }
 
 function wipeEverything() {
-    if (!confirm('DELETE ALL DATA? This cannot be undone.')) return;
-    if (!confirm('Are you sure?')) return;
-    localStorage.removeItem('wa_users');
-    localStorage.removeItem('wa_groups');
-    localStorage.removeItem('wa_messages');
-    localStorage.removeItem('wa_contacts');
-    users = {}; groups = {}; messages = []; contacts = {};
-    alert('All data deleted');
-    logout();
+    openConfirmModal(
+        'Delete Everything',
+        'DELETE ALL USERS, GROUPS AND MESSAGES? This cannot be undone.',
+        () => {
+            try {
+                localStorage.removeItem('wa_users');
+                localStorage.removeItem('wa_groups');
+                localStorage.removeItem('wa_messages');
+                localStorage.removeItem('wa_contacts');
+            } catch (e) {}
+
+            users = {};
+            groups = {};
+            messages = [];
+            contacts = {};
+
+            showToast('All data has been deleted', 'success');
+            logout();
+        }
+    );
 }
 
 // ---------- HELPERS ----------
@@ -1174,6 +1660,7 @@ function formatTime(ts) {
     }
     return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
+
 function formatDate(ts) {
     const d = new Date(ts);
     const today = new Date();
@@ -1184,24 +1671,86 @@ function formatDate(ts) {
     return d.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-// Multi-tab sync
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = String(text ?? '');
+    return div.innerHTML;
+}
+
+// Multi-tab real-time sync
 window.addEventListener('storage', () => {
-    users    = JSON.parse(localStorage.getItem('wa_users')    || '{}');
-    groups   = JSON.parse(localStorage.getItem('wa_groups')   || '{}');
-    messages = JSON.parse(localStorage.getItem('wa_messages') || '[]');
-    contacts = JSON.parse(localStorage.getItem('wa_contacts') || '{}');
-    renderChatList();
+    users    = readStorage('wa_users', {});
+    groups   = readStorage('wa_groups', {});
+    messages = readStorage('wa_messages', []);
+    contacts = readStorage('wa_contacts', {});
+
+    if (!currentUser) return;
+    if (!currentUser.isAdmin && !users[currentUser.username]) {
+        logout();
+        return;
+    }
+
+    filterChats();
     if (activeChat) renderMessages();
-    if (currentUser?.isAdmin) renderAdmin();
+    if (!document.getElementById('everyoneView').classList.contains('hidden')) renderEveryone();
+    if (currentUser.isAdmin && !document.getElementById('adminView').classList.contains('hidden')) {
+        renderAdmin();
+    }
 });
 
-// Enter key on login
-document.getElementById('loginPass').addEventListener('keypress', e => {
-    if (e.key === 'Enter') doLogin();
+// Event bindings
+document.getElementById('tabLogin').addEventListener('click', () => switchTab('login'));
+document.getElementById('tabRegister').addEventListener('click', () => switchTab('register'));
+document.getElementById('loginSubmitBtn').addEventListener('click', doLogin);
+document.getElementById('regSubmitBtn').addEventListener('click', doRegister);
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('regPass2').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+
+document.getElementById('myProfileTrigger').addEventListener('click', () => {
+    if (currentUser) viewProfile('user', currentUser.username);
 });
-document.getElementById('regPass2').addEventListener('keypress', e => {
-    if (e.key === 'Enter') doRegister();
+document.getElementById('everyoneBtn').addEventListener('click', () => showView('everyone'));
+document.getElementById('everyoneBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
+document.getElementById('newGroupBtn').addEventListener('click', openCreateGroup);
+document.getElementById('newChatBtn').addEventListener('click', openNewChatModal);
+document.getElementById('settingsBtn').addEventListener('click', () => showView('settings'));
+document.getElementById('adminBtn').addEventListener('click', () => showView('admin'));
+document.getElementById('logoutBtn').addEventListener('click', logout);
+document.getElementById('searchInput').addEventListener('input', filterChats);
+
+document.getElementById('mobileBackBtn').addEventListener('click', () => showView('empty'));
+document.getElementById('chatAvatar').addEventListener('click', viewCurrentProfile);
+document.getElementById('chatHeaderInfo').addEventListener('click', viewCurrentProfile);
+document.getElementById('clearChatBtn').addEventListener('click', clearCurrentChat);
+document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+
+document.getElementById('profMessageBtn').addEventListener('click', () => {
+    if (profileTarget && profileTarget.type === 'user' && profileTarget.id !== currentUser.username) {
+        addContact(profileTarget.id);
+    }
+});
+document.getElementById('profEditSettingsBtn').addEventListener('click', () => showView('settings'));
+document.getElementById('profBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
+document.getElementById('adminBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
+document.getElementById('settingsBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
+document.getElementById('copyIdBtn').addEventListener('click', copyMyId);
+document.getElementById('saveAboutBtn').addEventListener('click', saveAbout);
+document.getElementById('wipeBtn').addEventListener('click', wipeEverything);
+
+document.getElementById('createGroupBtn').addEventListener('click', createGroup);
+document.getElementById('cancelGroupBtn').addEventListener('click', closeGroupModal);
+document.getElementById('confirmNewChatBtn').addEventListener('click', submitNewChat);
+document.getElementById('cancelNewChatBtn').addEventListener('click', closeNewChatModal);
+document.getElementById('newChatUsername').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewChat(); });
+
+document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    const cb = confirmCallback;
+    closeConfirmModal();
+    if (cb) cb();
 });
 </script>
 </body>
-    </html>
+</html>
+```
