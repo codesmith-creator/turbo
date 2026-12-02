@@ -199,6 +199,27 @@
     }
     .icon-btn:hover { background: var(--input); color: var(--text); }
 
+    .sidebar-tabs {
+        display: flex;
+        background: var(--header);
+        border-top: 1px solid #2a3942;
+        border-bottom: 1px solid #222d34;
+    }
+    .sidebar-tab {
+        flex: 1;
+        padding: 10px 8px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .sidebar-tab.active {
+        color: var(--green);
+        border-bottom-color: var(--green);
+    }
     #searchBox {
         padding: 8px 12px;
         background: var(--header);
@@ -606,8 +627,13 @@
             </div>
         </header>
 
+        <div class="sidebar-tabs">
+            <button type="button" class="sidebar-tab active" id="sidebarTabChats">Chats</button>
+            <button type="button" class="sidebar-tab" id="sidebarTabEveryone">Everyone (<span id="everyoneCount">0</span>)</button>
+        </div>
+
         <div id="searchBox">
-            <input type="text" id="searchInput" placeholder="Search or start new chat">
+            <input type="text" id="searchInput" placeholder="Search chats or users">
         </div>
 
         <div id="chatList"></div>
@@ -793,6 +819,7 @@ const ADMIN_PASS = "11";
 
 let currentUser = null;
 let activeChat = null; // { type: 'user' | 'group', id: string }
+let sidebarMode = 'chats'; // 'chats' | 'everyone'
 let confirmCallback = null;
 
 function readStorage(key, fallback) {
@@ -1055,10 +1082,65 @@ function isMessageInChat(m, type, id) {
 }
 
 // ---------- CHAT LIST ----------
+function switchSidebarMode(mode) {
+    sidebarMode = mode;
+    document.getElementById('sidebarTabChats').classList.toggle('active', mode === 'chats');
+    document.getElementById('sidebarTabEveryone').classList.toggle('active', mode === 'everyone');
+    filterChats();
+}
+
 function renderChatList(filter = '') {
     if (!currentUser) return;
+    const allOthers = getAllAccountNames().filter(name => name !== currentUser.username);
+    document.getElementById('everyoneCount').textContent = allOthers.length;
+
     const box = document.getElementById('chatList');
     box.innerHTML = '';
+
+    if (sidebarMode === 'everyone') {
+        const filteredUsers = allOthers.filter(name => !filter || name.toLowerCase().includes(filter));
+        if (filteredUsers.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'padding:24px 16px;text-align:center;color:var(--muted);font-size:14px;';
+            empty.textContent = filter ? 'No matching users' : 'No other users registered yet.';
+            box.appendChild(empty);
+            return;
+        }
+        filteredUsers.forEach(name => {
+            const isAdmin = name === ADMIN_USER;
+            const about = isAdmin ? 'Administrator' : (users[name]?.about || 'Hey there! I am using WhatsApp.');
+            const isActive = activeChat && activeChat.type === 'user' && activeChat.id === name;
+
+            const div = document.createElement('div');
+            div.className = 'chat-item' + (isActive ? ' active' : '');
+            div.addEventListener('click', () => addContact(name));
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = name.slice(0, 2).toUpperCase();
+            avatar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                viewProfile('user', name);
+            });
+
+            const meta = document.createElement('div');
+            meta.className = 'chat-meta';
+            meta.innerHTML = `
+                <div class="chat-top">
+                    <h4>${escapeHtml(name)}${isAdmin ? ' (Admin)' : ''}</h4>
+                    <span class="chat-time" style="color:var(--green)">Chat →</span>
+                </div>
+                <div class="chat-bottom">
+                    <span class="last-msg">${escapeHtml(about)}</span>
+                </div>
+            `;
+
+            div.appendChild(avatar);
+            div.appendChild(meta);
+            box.appendChild(div);
+        });
+        return;
+    }
 
     const items = [];
     const userContacts = new Set(contacts[currentUser.username] || []);
@@ -1185,7 +1267,7 @@ function openChat(type, id) {
     document.getElementById('chatAvatar').className = 'avatar' + (type === 'group' ? ' group' : '');
     document.getElementById('chatStatus').textContent = type === 'group'
         ? (groups[id]?.members?.length || 0) + ' members'
-        : 'online';
+        : (id === ADMIN_USER ? 'Administrator' : (users[id]?.about || 'online'));
 
     showView('chat');
     renderMessages();
@@ -1219,7 +1301,7 @@ function renderMessages() {
         div.className = 'msg ' + (isSent ? 'sent' : 'received');
 
         let senderLabel = '';
-        if (activeChat.type === 'group' && !isSent) {
+        if (!isSent) {
             senderLabel = `<div class="sender-name">${escapeHtml(m.from)}</div>`;
         }
 
@@ -1713,6 +1795,8 @@ document.getElementById('regPass2').addEventListener('keydown', e => { if (e.key
 document.getElementById('myProfileTrigger').addEventListener('click', () => {
     if (currentUser) viewProfile('user', currentUser.username);
 });
+document.getElementById('sidebarTabChats').addEventListener('click', () => switchSidebarMode('chats'));
+document.getElementById('sidebarTabEveryone').addEventListener('click', () => switchSidebarMode('everyone'));
 document.getElementById('everyoneBtn').addEventListener('click', () => showView('everyone'));
 document.getElementById('everyoneBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
 document.getElementById('newGroupBtn').addEventListener('click', openCreateGroup);
