@@ -1,457 +1,857 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matrix Messenger</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0b141a;
-            color: #e9edef;
-            height: 100vh;
-            overflow: hidden;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Messenger - Pro</title>
+<style>
+    :root {
+        --bg: #0b141a;
+        --panel: #111b21;
+        --header: #202c33;
+        --input: #2a3942;
+        --green: #00a884;
+        --green-dark: #008f72;
+        --text: #e9edef;
+        --muted: #8696a0;
+        --danger: #ea4335;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+    }
 
-        /* Login */
-        #loginScreen {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            background: linear-gradient(135deg, #0b141a, #1a2c34);
-        }
-        #loginScreen h1 {
-            color: #00a884;
-            margin-bottom: 30px;
-            font-size: 2rem;
-        }
-        .login-box {
-            background: #202c33;
-            padding: 40px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 360px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-        }
-        .login-box input {
-            width: 100%;
-            padding: 14px;
-            margin: 10px 0;
-            border: none;
-            border-radius: 8px;
-            background: #2a3942;
-            color: #e9edef;
-            font-size: 16px;
-        }
-        .login-box button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 15px;
-            background: #00a884;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .login-box button:hover { background: #008f72; }
+    /* ========== COMMON ========== */
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; outline: none; }
+    input, select, textarea {
+        background: var(--input);
+        color: var(--text);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 15px;
+        width: 100%;
+    }
+    .btn {
+        background: var(--green);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .btn:hover { background: var(--green-dark); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #c5221f; }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--muted);
+        color: var(--text);
+    }
 
-        /* Main App */
-        #app {
-            display: none;
-            height: 100vh;
-            display: flex;
-        }
+    /* ========== LOGIN ========== */
+    #loginPage {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0b141a, #1a2c34);
+    }
+    .login-card {
+        background: var(--header);
+        padding: 40px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    .login-card h1 {
+        text-align: center;
+        color: var(--green);
+        margin-bottom: 8px;
+        font-size: 1.8rem;
+    }
+    .login-card p {
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+    .tabs {
+        display: flex;
+        margin-bottom: 20px;
+        background: var(--input);
+        border-radius: 8px;
+        padding: 4px;
+    }
+    .tab {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--muted);
+    }
+    .tab.active {
+        background: var(--green);
+        color: white;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
 
-        /* Sidebar */
-        #sidebar {
-            width: 360px;
-            background: #111b21;
-            border-right: 1px solid #2a3942;
-            display: flex;
-            flex-direction: column;
-        }
-        #sidebar header {
-            background: #202c33;
-            padding: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        #myId {
-            font-size: 13px;
-            color: #8696a0;
-            word-break: break-all;
-        }
-        #addContactBox {
-            padding: 12px;
-            background: #202c33;
-            display: flex;
-            gap: 8px;
-        }
-        #addContactBox input {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            background: #2a3942;
-            color: #e9edef;
-        }
-        #addContactBox button {
-            background: #00a884;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 0 16px;
-            cursor: pointer;
-        }
-        #chatList {
-            flex: 1;
-            overflow-y: auto;
-        }
-        .chat-item {
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            border-bottom: 1px solid #2a3942;
-            transition: background 0.2s;
-        }
-        .chat-item:hover, .chat-item.active {
-            background: #2a3942;
-        }
-        .avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: #00a884;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 18px;
-            color: white;
-        }
-        .chat-info {
-            flex: 1;
-            overflow: hidden;
-        }
-        .chat-info h4 {
-            font-size: 16px;
-            margin-bottom: 3px;
-        }
-        .chat-info p {
-            font-size: 13px;
-            color: #8696a0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+    /* ========== MAIN LAYOUT ========== */
+    #app {
+        height: 100vh;
+        display: flex;
+    }
 
-        /* Chat Area */
-        #chatArea {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: #0b141a;
-        }
-        #chatHeader {
-            background: #202c33;
-            padding: 12px 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            border-bottom: 1px solid #2a3942;
-        }
-        #messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23182229' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-        .message {
-            max-width: 65%;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 15px;
-            line-height: 1.4;
-            position: relative;
-        }
-        .message.sent {
-            background: #005c4b;
-            align-self: flex-end;
-            border-bottom-right-radius: 0;
-        }
-        .message.received {
-            background: #202c33;
-            align-self: flex-start;
-            border-bottom-left-radius: 0;
-        }
-        .message .time {
-            font-size: 11px;
-            color: #8696a0;
-            text-align: right;
-            margin-top: 4px;
-        }
-        #inputArea {
-            background: #202c33;
-            padding: 12px 16px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-        #messageInput {
-            flex: 1;
-            padding: 12px 16px;
-            border: none;
-            border-radius: 24px;
-            background: #2a3942;
-            color: #e9edef;
-            font-size: 15px;
-            outline: none;
-        }
-        #sendBtn {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: #00a884;
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #sendBtn:hover { background: #008f72; }
+    /* SIDEBAR */
+    #sidebar {
+        width: 340px;
+        background: var(--panel);
+        border-right: 1px solid #2a3942;
+        display: flex;
+        flex-direction: column;
+    }
+    #sidebar header {
+        background: var(--header);
+        padding: 14px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .user-info small { color: var(--muted); font-size: 12px; }
+    .sidebar-actions {
+        display: flex;
+        gap: 8px;
+    }
+    .icon-btn {
+        background: transparent;
+        color: var(--muted);
+        font-size: 18px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-btn:hover { background: var(--input); color: var(--text); }
 
-        .empty-state {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #8696a0;
-            text-align: center;
-            padding: 40px;
-        }
-        .empty-state h2 { color: #e9edef; margin-bottom: 10px; }
-    </style>
+    #addContactBox {
+        padding: 12px;
+        background: var(--header);
+        display: flex;
+        gap: 8px;
+    }
+    #chatList {
+        flex: 1;
+        overflow-y: auto;
+    }
+    .chat-item {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #1f2c34;
+        transition: 0.15s;
+    }
+    .chat-item:hover, .chat-item.active {
+        background: var(--input);
+    }
+    .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        color: white;
+        flex-shrink: 0;
+    }
+    .chat-info { flex: 1; overflow: hidden; }
+    .chat-info h4 { font-size: 15px; margin-bottom: 2px; }
+    .chat-info p {
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* CHAT AREA */
+    #mainArea {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+    }
+    #chatHeader {
+        background: var(--header);
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid #2a3942;
+    }
+    #messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23182229' fill-opacity='0.35'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .message {
+        max-width: 65%;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.4;
+        position: relative;
+    }
+    .message.sent {
+        background: #005c4b;
+        align-self: flex-end;
+        border-bottom-right-radius: 0;
+    }
+    .message.received {
+        background: var(--header);
+        align-self: flex-start;
+        border-bottom-left-radius: 0;
+    }
+    .message .meta {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: right;
+        margin-top: 3px;
+    }
+    #inputBar {
+        background: var(--header);
+        padding: 10px 16px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    #msgInput {
+        flex: 1;
+        border-radius: 24px;
+        padding: 12px 18px;
+    }
+    #sendBtn {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--green);
+        color: white;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* EMPTY STATE */
+    .empty {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        text-align: center;
+        padding: 40px;
+    }
+    .empty h2 { color: var(--text); margin-bottom: 8px; }
+
+    /* ========== ADMIN PANEL ========== */
+    #adminPanel {
+        flex: 1;
+        overflow-y: auto;
+        padding: 25px;
+        background: var(--bg);
+    }
+    .admin-section {
+        background: var(--header);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .admin-section h3 {
+        color: var(--green);
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    th, td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid #2a3942;
+    }
+    th { color: var(--muted); font-weight: 500; }
+    .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        background: var(--green);
+        color: white;
+    }
+    .badge.admin { background: #f59e0b; }
+
+    /* ========== SETTINGS ========== */
+    #settingsPage {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+        background: var(--bg);
+    }
+    .settings-card {
+        background: var(--header);
+        border-radius: 12px;
+        padding: 25px;
+        max-width: 500px;
+    }
+    .settings-card h2 {
+        margin-bottom: 20px;
+        color: var(--green);
+    }
+    .setting-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid #2a3942;
+    }
+    .setting-row:last-child { border-bottom: none; }
+</style>
 </head>
 <body>
 
-    <!-- Login Screen -->
-    <div id="loginScreen">
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage">
+    <div class="login-card">
         <h1>Matrix Messenger</h1>
-        <div class="login-box">
-            <input type="text" id="username" placeholder="Username" autocomplete="off">
-            <input type="password" id="password" placeholder="Password" autocomplete="off">
-            <button onclick="login()">Login</button>
+        <p>Secure real-time messaging</p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('login')">Login</div>
+            <div class="tab" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password">
+            </div>
+            <button class="btn" style="width:100%;margin-top:10px" onclick="doLogin()">Login</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="hidden">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="regUser" placeholder="Choose username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPass" placeholder="Choose password">
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="regPass2" placeholder="Confirm password">
+            </div>
+            <button class="btn" style="width:100%;margin-top:10px" onclick="doRegister()">Create Account</button>
         </div>
     </div>
+</div>
 
-    <!-- Main App -->
-    <div id="app" style="display:none;">
-        <!-- Sidebar -->
-        <div id="sidebar">
-            <header>
-                <div>
-                    <strong>Matrix Messenger</strong>
-                    <div id="myId"></div>
-                </div>
-                <button onclick="logout()" style="background:none;border:none;color:#8696a0;cursor:pointer;font-size:14px;">Logout</button>
-            </header>
-
-            <div id="addContactBox">
-                <input type="text" id="newContactId" placeholder="Enter user ID to connect">
-                <button onclick="addContact()">+</button>
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" class="hidden">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+        <header>
+            <div class="user-info">
+                <strong id="displayName">User</strong><br>
+                <small id="myIdText"></small>
             </div>
+            <div class="sidebar-actions">
+                <button class="icon-btn" title="Settings" onclick="showPage('settings')">⚙️</button>
+                <button class="icon-btn" title="Admin" id="adminBtn" onclick="showPage('admin')" style="display:none">👑</button>
+                <button class="icon-btn" title="Logout" onclick="logout()">⏻</button>
+            </div>
+        </header>
 
-            <div id="chatList"></div>
+        <div id="addContactBox">
+            <input type="text" id="newContact" placeholder="Enter username to chat">
+            <button class="btn" style="padding:0 16px" onclick="addContact()">+</button>
         </div>
 
-        <!-- Chat Area -->
-        <div id="chatArea">
-            <div id="emptyState" class="empty-state">
-                <h2>Matrix Messenger</h2>
-                <p>Select a chat or add a contact to start messaging</p>
+        <div id="chatList"></div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div id="mainArea">
+        <!-- Empty State -->
+        <div id="emptyState" class="empty">
+            <h2>Matrix Messenger</h2>
+            <p>Select a chat or add a contact to start messaging</p>
+        </div>
+
+        <!-- Active Chat -->
+        <div id="chatView" class="hidden" style="height:100%;display:flex;flex-direction:column;">
+            <div id="chatHeader">
+                <div class="avatar" id="chatAvatar">?</div>
+                <div>
+                    <h3 id="chatName">User</h3>
+                    <small style="color:var(--muted)" id="chatStatus">online</small>
+                </div>
+            </div>
+            <div id="messages"></div>
+            <div id="inputBar">
+                <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendMessage()">
+                <button id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div id="adminPanel" class="hidden">
+            <div class="admin-section">
+                <h3>👑 Admin Dashboard</h3>
+                <p style="color:var(--muted);margin-bottom:15px">Full control over the system</p>
+                <button class="btn btn-danger" onclick="deleteAllData()">Delete All Data</button>
             </div>
 
-            <div id="activeChat" style="display:none; height:100%; flex-direction:column;">
-                <div id="chatHeader">
-                    <div class="avatar" id="chatAvatar">?</div>
+            <div class="admin-section">
+                <h3>All Users</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+
+            <div class="admin-section">
+                <h3>All Messages</h3>
+                <div id="allMessages" style="max-height:400px;overflow-y:auto;"></div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settingsPage" class="hidden">
+            <div class="settings-card">
+                <h2>⚙️ Settings</h2>
+
+                <div class="setting-row">
                     <div>
-                        <h3 id="chatName">User</h3>
-                        <small style="color:#8696a0">online</small>
+                        <strong>My Username</strong><br>
+                        <small style="color:var(--muted)" id="setUsername"></small>
                     </div>
                 </div>
-                <div id="messages"></div>
-                <div id="inputArea">
-                    <input type="text" id="messageInput" placeholder="Type a message" onkeypress="if(event.key==='Enter') sendMessage()">
-                    <button id="sendBtn" onclick="sendMessage()">➤</button>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>My ID</strong><br>
+                        <small style="color:var(--muted)" id="setId"></small>
+                    </div>
+                    <button class="btn-outline" style="padding:6px 12px;font-size:13px" onclick="copyId()">Copy</button>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Theme</strong><br>
+                        <small style="color:var(--muted)">Dark (default)</small>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Clear My Chats</strong><br>
+                        <small style="color:var(--muted)">Delete only your messages</small>
+                    </div>
+                    <button class="btn btn-danger" style="padding:8px 14px;font-size:13px" onclick="clearMyChats()">Clear</button>
+                </div>
+
+                <div style="margin-top:25px">
+                    <button class="btn-outline" style="width:100%" onclick="showPage('chat')">← Back to Chats</button>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
 <script>
-    // ========== CONFIG ==========
-    const ADMIN_USER = "aa";
-    const ADMIN_PASS = "11";
-    // ============================
+// ==================== CONFIG ====================
+const ADMIN_USER = "aa";
+const ADMIN_PASS = "11";
+// ================================================
 
-    let currentUser = localStorage.getItem('mm_userId') || null;
-    let contacts = JSON.parse(localStorage.getItem('mm_contacts') || '[]');
-    let messages = JSON.parse(localStorage.getItem('mm_messages') || '[]');
-    let activeContact = null;
+let currentUser = null;   // {username, isAdmin}
+let activeContact = null;
+let users = JSON.parse(localStorage.getItem('mm_users') || '{}');
+let messages = JSON.parse(localStorage.getItem('mm_messages') || '[]');
+let contacts = JSON.parse(localStorage.getItem('mm_contacts') || '{}'); // per user
 
-    // Generate unique ID
-    function generateId() {
-        return 'MM-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+// ---------- Helpers ----------
+function save() {
+    localStorage.setItem('mm_users', JSON.stringify(users));
+    localStorage.setItem('mm_messages', JSON.stringify(messages));
+    localStorage.setItem('mm_contacts', JSON.stringify(contacts));
+}
+
+function generateId() {
+    return 'MM-' + Math.random().toString(36).substr(2, 7).toUpperCase();
+}
+
+// ---------- Tabs ----------
+function switchTab(type) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('loginForm').classList.toggle('hidden', type !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', type !== 'register');
+}
+
+// ---------- Register ----------
+function doRegister() {
+    const u = document.getElementById('regUser').value.trim().toLowerCase();
+    const p = document.getElementById('regPass').value;
+    const p2 = document.getElementById('regPass2').value;
+
+    if (!u || !p) return alert('Please fill all fields');
+    if (p !== p2) return alert('Passwords do not match');
+    if (users[u]) return alert('Username already exists');
+    if (u === ADMIN_USER) return alert('This username is reserved');
+
+    users[u] = {
+        password: p,
+        id: generateId(),
+        created: Date.now(),
+        isAdmin: false
+    };
+    if (!contacts[u]) contacts[u] = [];
+    save();
+    alert('Account created! Please login.');
+    switchTab('login');
+    document.getElementById('loginUser').value = u;
+}
+
+// ---------- Login ----------
+function doLogin() {
+    const u = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value;
+
+    // Admin check
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+        currentUser = { username: ADMIN_USER, isAdmin: true, id: 'ADMIN' };
+        enterApp();
+        return;
     }
 
-    // Login
-    function login() {
-        const user = document.getElementById('username').value.trim();
-        const pass = document.getElementById('password').value;
-
-        if (user === ADMIN_USER && pass === ADMIN_PASS) {
-            if (!currentUser) {
-                currentUser = generateId();
-                localStorage.setItem('mm_userId', currentUser);
-            }
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('app').style.display = 'flex';
-            document.getElementById('myId').textContent = 'My ID: ' + currentUser;
-            renderContacts();
-        } else {
-            alert('Incorrect username or password');
-        }
-    }
-
-    function logout() {
-        document.getElementById('app').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'flex';
-        document.getElementById('username').value = '';
-        document.getElementById('password').value = '';
-        activeContact = null;
-    }
-
-    // Add Contact
-    function addContact() {
-        const id = document.getElementById('newContactId').value.trim().toUpperCase();
-        if (!id) return alert('Enter a user ID');
-        if (id === currentUser) return alert('Cannot add yourself');
-        if (contacts.includes(id)) return alert('Already connected');
-
-        contacts.push(id);
-        localStorage.setItem('mm_contacts', JSON.stringify(contacts));
-        document.getElementById('newContactId').value = '';
-        renderContacts();
-        openChat(id);
-    }
-
-    // Render contact list
-    function renderContacts() {
-        const list = document.getElementById('chatList');
-        list.innerHTML = '';
-
-        contacts.forEach(id => {
-            const lastMsg = messages
-                .filter(m => (m.from === currentUser && m.to === id) || (m.from === id && m.to === currentUser))
-                .sort((a,b) => b.time - a.time)[0];
-
-            const div = document.createElement('div');
-            div.className = 'chat-item' + (activeContact === id ? ' active' : '');
-            div.onclick = () => openChat(id);
-            div.innerHTML = `
-                <div class="avatar">${id.slice(-2)}</div>
-                <div class="chat-info">
-                    <h4>${id}</h4>
-                    <p>${lastMsg ? lastMsg.text : 'No messages yet'}</p>
-                </div>
-            `;
-            list.appendChild(div);
-        });
-    }
-
-    // Open a chat
-    function openChat(id) {
-        activeContact = id;
-        document.getElementById('emptyState').style.display = 'none';
-        document.getElementById('activeChat').style.display = 'flex';
-        document.getElementById('chatName').textContent = id;
-        document.getElementById('chatAvatar').textContent = id.slice(-2);
-        renderMessages();
-        renderContacts();
-        document.getElementById('messageInput').focus();
-    }
-
-    // Render messages
-    function renderMessages() {
-        const box = document.getElementById('messages');
-        box.innerHTML = '';
-
-        const chatMsgs = messages
-            .filter(m => (m.from === currentUser && m.to === activeContact) || 
-                         (m.from === activeContact && m.to === currentUser))
-            .sort((a,b) => a.time - b.time);
-
-        chatMsgs.forEach(m => {
-            const div = document.createElement('div');
-            div.className = 'message ' + (m.from === currentUser ? 'sent' : 'received');
-            const time = new Date(m.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            div.innerHTML = `\( {m.text}<div class="time"> \){time}</div>`;
-            box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-    }
-
-    // Send message
-    function sendMessage() {
-        const text = document.getElementById('messageInput').value.trim();
-        if (!text || !activeContact) return;
-
-        const msg = {
-            id: Date.now() + Math.random(),
-            from: currentUser,
-            to: activeContact,
-            text: text,
-            time: Date.now()
+    // Normal user
+    if (users[u] && users[u].password === p) {
+        currentUser = {
+            username: u,
+            isAdmin: false,
+            id: users[u].id
         };
-
-        messages.push(msg);
-        localStorage.setItem('mm_messages', JSON.stringify(messages));
-        document.getElementById('messageInput').value = '';
-        renderMessages();
-        renderContacts();
+        if (!contacts[u]) contacts[u] = [];
+        enterApp();
+        return;
     }
 
-    // Real-time sync across tabs
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'mm_messages') {
-            messages = JSON.parse(e.newValue || '[]');
-            if (activeContact) renderMessages();
-            renderContacts();
+    alert('Invalid username or password');
+}
+
+function enterApp() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+
+    document.getElementById('displayName').textContent = currentUser.username + (currentUser.isAdmin ? ' (Admin)' : '');
+    document.getElementById('myIdText').textContent = 'ID: ' + currentUser.id;
+
+    // Show admin button only for admin
+    document.getElementById('adminBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
+
+    renderContacts();
+    showPage('chat');
+}
+
+// ---------- Logout ----------
+function logout() {
+    currentUser = null;
+    activeContact = null;
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+}
+
+// ---------- Pages ----------
+function showPage(page) {
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('chatView').classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    document.getElementById('settingsPage').classList.add('hidden');
+
+    if (page === 'chat') {
+        if (activeContact) {
+            document.getElementById('chatView').classList.remove('hidden');
+            document.getElementById('chatView').style.display = 'flex';
+        } else {
+            document.getElementById('emptyState').classList.remove('hidden');
         }
-        if (e.key === 'mm_contacts') {
-            contacts = JSON.parse(e.newValue || '[]');
-            renderContacts();
-        }
+    }
+    if (page === 'admin' && currentUser.isAdmin) {
+        document.getElementById('adminPanel').classList.remove('hidden');
+        renderAdmin();
+    }
+    if (page === 'settings') {
+        document.getElementById('settingsPage').classList.remove('hidden');
+        document.getElementById('setUsername').textContent = currentUser.username;
+        document.getElementById('setId').textContent = currentUser.id;
+    }
+}
+
+// ---------- Contacts ----------
+function addContact() {
+    const name = document.getElementById('newContact').value.trim().toLowerCase();
+    if (!name) return;
+    if (name === currentUser.username) return alert('Cannot add yourself');
+    if (!users[name] && name !== ADMIN_USER) return alert('User not found');
+
+    const myContacts = contacts[currentUser.username] || [];
+    if (myContacts.includes(name)) return alert('Already in contacts');
+
+    myContacts.push(name);
+    contacts[currentUser.username] = myContacts;
+    save();
+    document.getElementById('newContact').value = '';
+    renderContacts();
+    openChat(name);
+}
+
+function renderContacts() {
+    const list = document.getElementById('chatList');
+    list.innerHTML = '';
+    const myContacts = contacts[currentUser.username] || [];
+
+    myContacts.forEach(name => {
+        const last = messages
+            .filter(m => (m.from === currentUser.username && m.to === name) ||
+                         (m.from === name && m.to === currentUser.username))
+            .sort((a,b) => b.time - a.time)[0];
+
+        const div = document.createElement('div');
+        div.className = 'chat-item' + (activeContact === name ? ' active' : '');
+        div.onclick = () => openChat(name);
+        div.innerHTML = `
+            <div class="avatar">${name.slice(0,2).toUpperCase()}</div>
+            <div class="chat-info">
+                <h4>${name}</h4>
+                <p>${last ? last.text : 'No messages yet'}</p>
+            </div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+// ---------- Chat ----------
+function openChat(name) {
+    activeContact = name;
+    showPage('chat');
+    document.getElementById('chatView').classList.remove('hidden');
+    document.getElementById('chatView').style.display = 'flex';
+    document.getElementById('emptyState').classList.add('hidden');
+
+    document.getElementById('chatName').textContent = name;
+    document.getElementById('chatAvatar').textContent = name.slice(0,2).toUpperCase();
+    renderMessages();
+    renderContacts();
+    document.getElementById('msgInput').focus();
+}
+
+function renderMessages() {
+    const box = document.getElementById('messages');
+    box.innerHTML = '';
+
+    const chat = messages
+        .filter(m => (m.from === currentUser.username && m.to === activeContact) ||
+                     (m.from === activeContact && m.to === currentUser.username))
+        .sort((a,b) => a.time - b.time);
+
+    chat.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'message ' + (m.from === currentUser.username ? 'sent' : 'received');
+        const time = new Date(m.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        div.innerHTML = `\( {m.text}<div class="meta"> \){time}</div>`;
+        box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage() {
+    const text = document.getElementById('msgInput').value.trim();
+    if (!text || !activeContact) return;
+
+    messages.push({
+        id: Date.now() + Math.random(),
+        from: currentUser.username,
+        to: activeContact,
+        text: text,
+        time: Date.now()
+    });
+    save();
+    document.getElementById('msgInput').value = '';
+    renderMessages();
+    renderContacts();
+}
+
+// ---------- Admin Functions ----------
+function renderAdmin() {
+    // Users table
+    const tbody = document.getElementById('usersTable');
+    tbody.innerHTML = '';
+
+    // Admin row
+    tbody.innerHTML += `
+        <tr>
+            <td>aa</td>
+            <td><span class="badge admin">Admin</span></td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+    `;
+
+    Object.keys(users).forEach(u => {
+        const user = users[u];
+        tbody.innerHTML += `
+            <tr>
+                <td>${u}</td>
+                <td><span class="badge">User</span></td>
+                <td>${new Date(user.created).toLocaleDateString()}</td>
+                <td>
+                    <button class="btn btn-danger" style="padding:5px 10px;font-size:12px"
+                        onclick="deleteUser('${u}')">Delete</button>
+                </td>
+            </tr>
+        `;
     });
 
-    // Auto focus password on enter
-    document.getElementById('password').addEventListener('keypress', e => {
-        if (e.key === 'Enter') login();
+    // All messages
+    const msgBox = document.getElementById('allMessages');
+    msgBox.innerHTML = '';
+    if (messages.length === 0) {
+        msgBox.innerHTML = '<p style="color:var(--muted)">No messages yet</p>';
+        return;
+    }
+    messages.slice().reverse().forEach(m => {
+        const time = new Date(m.time).toLocaleString();
+        msgBox.innerHTML += `
+            <div style="padding:10px;border-bottom:1px solid #2a3942;font-size:13px">
+                <strong>\( {m.from}</strong> → <strong> \){m.to}</strong><br>
+                ${m.text}<br>
+                <small style="color:var(--muted)">${time}</small>
+                <button class="btn btn-danger" style="padding:3px 8px;font-size:11px;float:right"
+                    onclick="deleteMessage(${m.id})">Delete</button>
+            </div>
+        `;
     });
+}
+
+function deleteUser(username) {
+    if (!confirm('Delete user ' + username + ' and all their messages?')) return;
+    delete users[username];
+    delete contacts[username];
+    messages = messages.filter(m => m.from !== username && m.to !== username);
+    save();
+    renderAdmin();
+    renderContacts();
+}
+
+function deleteMessage(id) {
+    messages = messages.filter(m => m.id !== id);
+    save();
+    renderAdmin();
+    if (activeContact) renderMessages();
+}
+
+function deleteAllData() {
+    if (!confirm('WARNING: This will delete ALL users and messages. Continue?')) return;
+    if (!confirm('Are you absolutely sure?')) return;
+    localStorage.removeItem('mm_users');
+    localStorage.removeItem('mm_messages');
+    localStorage.removeItem('mm_contacts');
+    users = {};
+    messages = [];
+    contacts = {};
+    alert('All data deleted');
+    logout();
+}
+
+// ---------- Settings ----------
+function copyId() {
+    navigator.clipboard.writeText(currentUser.id);
+    alert('ID copied!');
+}
+
+function clearMyChats() {
+    if (!confirm('Delete all your messages?')) return;
+    messages = messages.filter(m => m.from !== currentUser.username && m.to !== currentUser.username);
+    save();
+    if (activeContact) renderMessages();
+    alert('Your chats cleared');
+}
+
+// ---------- Real-time sync across tabs ----------
+window.addEventListener('storage', e => {
+    if (e.key === 'mm_messages') {
+        messages = JSON.parse(e.newValue || '[]');
+        if (activeContact) renderMessages();
+        renderContacts();
+        if (currentUser?.isAdmin) renderAdmin();
+    }
+    if (e.key === 'mm_users' || e.key === 'mm_contacts') {
+        users = JSON.parse(localStorage.getItem('mm_users') || '{}');
+        contacts = JSON.parse(localStorage.getItem('mm_contacts') || '{}');
+        renderContacts();
+        if (currentUser?.isAdmin) renderAdmin();
+    }
+});
+
+// Enter key support
+document.getElementById('loginPass').addEventListener('keypress', e => {
+    if (e.key === 'Enter') doLogin();
+});
 </script>
 </body>
 </html>
