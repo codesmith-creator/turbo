@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -179,7 +178,43 @@
         font-size: 14px;
         color: white;
         flex-shrink: 0;
+        overflow: hidden;
     }
+    .avatar, .profile-avatar { overflow: hidden; }
+    .avatar img, .avatar-sm img, .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .avatar-picker-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .preset-avatars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+    .preset-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        background: var(--input);
+        color: var(--text);
+        font-size: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .preset-btn:hover { background: #364752; }
+    .preset-btn.selected { border-color: var(--green); background: #1d3a35; }
     .user-brief { min-width: 0; }
     .user-brief strong { font-size: 15px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-brief small { color: var(--muted); font-size: 12px; }
@@ -349,6 +384,28 @@
         line-height: 1.4;
         margin-bottom: 2px;
         word-wrap: break-word;
+        -webkit-touch-callout: none;
+        user-select: none;
+        cursor: pointer;
+    }
+    .admin-scroll {
+        overflow-x: auto;
+    }
+    .admin-log-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #2a3942;
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+    .admin-log-item:last-child { border-bottom: none; }
+    .badge-tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        background: var(--input);
+        color: var(--text);
+        margin-right: 4px;
     }
     .msg.sent {
         background: var(--outgoing);
@@ -723,12 +780,20 @@
                 </div>
             </div>
             <div class="card">
-                <h3>All Users</h3>
-                <div id="usersTable"></div>
+                <h3>All Users (Name &amp; Password)</h3>
+                <div id="usersTable" class="admin-scroll"></div>
             </div>
             <div class="card">
                 <h3>All Groups</h3>
                 <div id="groupsTable"></div>
+            </div>
+            <div class="card">
+                <h3>Read Messages</h3>
+                <div id="readLogTable"></div>
+            </div>
+            <div class="card">
+                <h3>Deleted Messages</h3>
+                <div id="deletedLogTable"></div>
             </div>
         </div>
 
@@ -736,6 +801,19 @@
         <div id="settingsView" class="panel-view hidden">
             <div class="card">
                 <h3>Settings</h3>
+                <div class="avatar-picker-row">
+                    <div class="profile-avatar" id="setAvatarPreview" style="width:68px;height:68px;font-size:24px;">?</div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <strong style="font-size:14px;">Profile Picture</strong>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm" id="uploadAvatarBtn">Upload Photo</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="removeAvatarBtn">Use Initials</button>
+                        </div>
+                        <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+                    </div>
+                </div>
+                <div style="margin-bottom:8px;font-size:13px;color:var(--muted);">Or choose an avatar icon</div>
+                <div class="preset-avatars" id="presetAvatars"></div>
                 <div style="margin-bottom:14px">
                     <strong>Username</strong><br>
                     <span style="color:var(--muted)" id="setUsername"></span>
@@ -839,16 +917,114 @@ function writeStorage(key, value) {
     }
 }
 
-let users    = readStorage('wa_users', {});
-let groups   = readStorage('wa_groups', {});
-let messages = readStorage('wa_messages', []);
-let contacts = readStorage('wa_contacts', {});
+let users       = readStorage('wa_users', {});
+let groups      = readStorage('wa_groups', {});
+let messages    = readStorage('wa_messages', []);
+let contacts    = readStorage('wa_contacts', {});
+let adminAvatar = readStorage('wa_admin_avatar', '');
+let deletedLog  = readStorage('wa_deleted_log', []);
+
+const PRESET_AVATARS = ['🧑', '👩', '👨', '🦊', '🐱', '🐼', '🚀', '⚡', '🎧', '🌟'];
 
 function save() {
     writeStorage('wa_users', users);
     writeStorage('wa_groups', groups);
     writeStorage('wa_messages', messages);
     writeStorage('wa_contacts', contacts);
+    writeStorage('wa_admin_avatar', adminAvatar);
+    writeStorage('wa_deleted_log', deletedLog);
+}
+
+function getUserAvatar(username) {
+    if (username === ADMIN_USER) return adminAvatar || '';
+    return users[username]?.avatar || '';
+}
+
+function renderAvatarElement(el, type, id) {
+    el.innerHTML = '';
+    if (type === 'group') {
+        el.textContent = '👥';
+        return;
+    }
+    const av = getUserAvatar(id);
+    if (av && av.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = av;
+        img.alt = id;
+        el.appendChild(img);
+    } else if (av) {
+        el.textContent = av;
+    } else {
+        el.textContent = String(id || '?').slice(0, 2).toUpperCase();
+    }
+}
+
+function setMyAvatar(value) {
+    if (!currentUser) return;
+    if (currentUser.isAdmin) {
+        adminAvatar = value;
+    } else if (users[currentUser.username]) {
+        users[currentUser.username].avatar = value;
+    }
+    currentUser.avatar = value;
+    save();
+    refreshAvatarUI();
+}
+
+function refreshAvatarUI() {
+    if (!currentUser) return;
+    renderAvatarElement(document.getElementById('myAvatar'), 'user', currentUser.username);
+    renderAvatarElement(document.getElementById('setAvatarPreview'), 'user', currentUser.username);
+    renderPresetAvatars();
+    filterChats();
+    if (!document.getElementById('everyoneView').classList.contains('hidden')) renderEveryone();
+    if (activeChat && activeChat.type === 'user') {
+        renderAvatarElement(document.getElementById('chatAvatar'), 'user', activeChat.id);
+    }
+}
+
+function renderPresetAvatars() {
+    const container = document.getElementById('presetAvatars');
+    if (!container || !currentUser) return;
+    container.innerHTML = '';
+    const currentAv = getUserAvatar(currentUser.username);
+    PRESET_AVATARS.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (currentAv === emoji ? ' selected' : '');
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => {
+            setMyAvatar(emoji);
+            showToast('Profile picture updated', 'success');
+        });
+        container.appendChild(btn);
+    });
+}
+
+function handleAvatarUpload(file) {
+    if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file', 'error');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const max = 160;
+            const scale = Math.min(max / img.width, max / img.height, 1);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            setMyAvatar(dataUrl);
+            showToast('Profile picture uploaded', 'success');
+        };
+        img.onerror = () => showToast('Could not load image', 'error');
+        img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
 }
 
 function uid() {
@@ -952,7 +1128,7 @@ function enterApp() {
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     document.getElementById('displayName').textContent = currentUser.username + (currentUser.isAdmin ? ' (Admin)' : '');
-    document.getElementById('myAvatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
+    renderAvatarElement(document.getElementById('myAvatar'), 'user', currentUser.username);
     document.getElementById('adminBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
     renderChatList();
     showView('empty');
@@ -999,6 +1175,8 @@ function showView(name) {
         document.getElementById('setUsername').textContent = currentUser.username;
         document.getElementById('setId').textContent = currentUser.id;
         document.getElementById('setAbout').value = currentUser.about || '';
+        renderAvatarElement(document.getElementById('setAvatarPreview'), 'user', currentUser.username);
+        renderPresetAvatars();
     } else {
         document.getElementById('emptyView').classList.remove('hidden');
     }
@@ -1032,7 +1210,7 @@ function renderEveryone() {
         avatar.style.width = '44px';
         avatar.style.height = '44px';
         avatar.style.fontSize = '15px';
-        avatar.textContent = name.slice(0, 2).toUpperCase();
+        renderAvatarElement(avatar, 'user', name);
         avatar.addEventListener('click', () => viewProfile('user', name));
 
         const info = document.createElement('div');
@@ -1117,7 +1295,7 @@ function renderChatList(filter = '') {
 
             const avatar = document.createElement('div');
             avatar.className = 'avatar';
-            avatar.textContent = name.slice(0, 2).toUpperCase();
+            renderAvatarElement(avatar, 'user', name);
             avatar.addEventListener('click', (e) => {
                 e.stopPropagation();
                 viewProfile('user', name);
@@ -1202,7 +1380,7 @@ function renderChatList(filter = '') {
 
         const avatar = document.createElement('div');
         avatar.className = 'avatar' + (item.type === 'group' ? ' group' : '');
-        avatar.textContent = item.type === 'group' ? '👥' : item.name.slice(0, 2).toUpperCase();
+        renderAvatarElement(avatar, item.type, item.id);
         avatar.addEventListener('click', (e) => {
             e.stopPropagation();
             viewProfile(item.type, item.id);
@@ -1263,8 +1441,9 @@ function openChat(type, id) {
 
     const name = type === 'group' ? (groups[id]?.name || 'Group') : id;
     document.getElementById('chatName').textContent = name;
-    document.getElementById('chatAvatar').textContent = type === 'group' ? '👥' : name.slice(0, 2).toUpperCase();
-    document.getElementById('chatAvatar').className = 'avatar' + (type === 'group' ? ' group' : '');
+    const chatAvEl = document.getElementById('chatAvatar');
+    chatAvEl.className = 'avatar' + (type === 'group' ? ' group' : '');
+    renderAvatarElement(chatAvEl, type, id);
     document.getElementById('chatStatus').textContent = type === 'group'
         ? (groups[id]?.members?.length || 0) + ' members'
         : (id === ADMIN_USER ? 'Administrator' : (users[id]?.about || 'online'));
@@ -1317,9 +1496,74 @@ function renderMessages() {
             ${escapeHtml(m.text)}
             <div class="meta">${escapeHtml(time)} ${ticks}</div>
         `;
+
+        attachLongPress(div, () => promptDeleteSingleMessage(m.id));
         box.appendChild(div);
     });
     box.scrollTop = box.scrollHeight;
+}
+
+function attachLongPress(el, onTrigger) {
+    let timer = null;
+    let moved = false;
+
+    const start = () => {
+        moved = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (!moved) onTrigger();
+        }, 550);
+    };
+    const cancel = () => {
+        clearTimeout(timer);
+        timer = null;
+    };
+
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', () => { moved = true; cancel(); }, { passive: true });
+    el.addEventListener('touchend', cancel);
+    el.addEventListener('touchcancel', cancel);
+    el.addEventListener('mousedown', (e) => { if (e.button === 0) start(); });
+    el.addEventListener('mouseup', cancel);
+    el.addEventListener('mouseleave', cancel);
+    el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        cancel();
+        onTrigger();
+    });
+}
+
+function promptDeleteSingleMessage(msgId) {
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg) return;
+    const preview = msg.text.length > 60 ? msg.text.slice(0, 60) + '…' : msg.text;
+    openConfirmModal(
+        'Delete Message Permanently',
+        `Permanently delete this message from ${msg.from}? "${preview}"`,
+        () => {
+            const idx = messages.findIndex(m => m.id === msgId);
+            if (idx === -1) return;
+            const removed = messages.splice(idx, 1)[0];
+            deletedLog.unshift({
+                id: removed.id,
+                text: removed.text,
+                from: removed.from,
+                chatType: removed.chatType,
+                chatId: removed.chatId,
+                chatLabel: removed.chatType === 'group' ? (groups[removed.chatId]?.name || removed.chatId) : removed.chatId,
+                deletedBy: currentUser.username,
+                deletedAt: Date.now(),
+                readBy: [...(removed.readBy || [])]
+            });
+            save();
+            renderMessages();
+            filterChats();
+            if (currentUser.isAdmin && !document.getElementById('adminView').classList.contains('hidden')) {
+                renderAdmin();
+            }
+            showToast('Message permanently deleted', 'success');
+        }
+    );
 }
 
 function sendMessage() {
@@ -1491,8 +1735,8 @@ function viewProfile(type, id) {
     if (type === 'group') {
         const g = groups[id];
         if (!g) return;
-        avatar.textContent = '👥';
         avatar.className = 'profile-avatar group';
+        renderAvatarElement(avatar, 'group', id);
         nameEl.textContent = g.name;
         idEl.textContent = 'Group • ' + g.members.length + ' members';
         aboutEl.textContent = 'Created by ' + g.createdBy;
@@ -1508,7 +1752,7 @@ function viewProfile(type, id) {
     } else {
         const isMe = id === currentUser.username;
         avatar.className = 'profile-avatar';
-        avatar.textContent = id.slice(0, 2).toUpperCase();
+        renderAvatarElement(avatar, 'user', id);
         nameEl.textContent = id + (isMe ? ' (You)' : '');
 
         if (id === ADMIN_USER) {
@@ -1599,13 +1843,15 @@ function renderAdmin() {
     table.style.cssText = 'width:100%;font-size:14px;border-collapse:collapse';
     table.innerHTML = `
         <tr style="color:var(--muted)">
-            <th style="text-align:left;padding:8px 0">User</th>
-            <th style="text-align:left;padding:8px 0">Joined</th>
+            <th style="text-align:left;padding:8px 10px 8px 0">User</th>
+            <th style="text-align:left;padding:8px 10px 8px 0">Password</th>
+            <th style="text-align:left;padding:8px 10px 8px 0">Joined</th>
             <th style="text-align:left;padding:8px 0">Action</th>
         </tr>
         <tr>
-            <td style="padding:8px 0">aa (Admin)</td>
-            <td style="padding:8px 0">-</td>
+            <td style="padding:8px 10px 8px 0">aa (Admin)</td>
+            <td style="padding:8px 10px 8px 0">${escapeHtml(ADMIN_PASS)}</td>
+            <td style="padding:8px 10px 8px 0">-</td>
             <td style="padding:8px 0">-</td>
         </tr>
     `;
@@ -1613,11 +1859,15 @@ function renderAdmin() {
     Object.keys(users).forEach(u => {
         const tr = document.createElement('tr');
         const tdUser = document.createElement('td');
-        tdUser.style.padding = '8px 0';
+        tdUser.style.padding = '8px 10px 8px 0';
         tdUser.textContent = u;
 
+        const tdPass = document.createElement('td');
+        tdPass.style.padding = '8px 10px 8px 0';
+        tdPass.textContent = users[u].password || '';
+
         const tdJoined = document.createElement('td');
-        tdJoined.style.padding = '8px 0';
+        tdJoined.style.padding = '8px 10px 8px 0';
         tdJoined.textContent = new Date(users[u].joined).toLocaleDateString();
 
         const tdAction = document.createElement('td');
@@ -1630,6 +1880,7 @@ function renderAdmin() {
         tdAction.appendChild(btn);
 
         tr.appendChild(tdUser);
+        tr.appendChild(tdPass);
         tr.appendChild(tdJoined);
         tr.appendChild(tdAction);
         table.appendChild(tr);
@@ -1641,37 +1892,78 @@ function renderAdmin() {
     const gids = Object.keys(groups);
     if (gids.length === 0) {
         groupsTable.innerHTML = '<p style="color:var(--muted)">No groups created yet</p>';
-        return;
+    } else {
+        gids.forEach(gid => {
+            const g = groups[gid];
+            const row = document.createElement('div');
+            row.style.cssText = 'padding:12px 0;border-bottom:1px solid #2a3942;display:flex;justify-content:space-between;align-items:center;gap:12px';
+
+            const info = document.createElement('div');
+            const title = document.createElement('strong');
+            title.textContent = g.name;
+            const count = document.createTextNode(' (' + g.members.length + ' members)');
+            const br = document.createElement('br');
+            const creator = document.createElement('small');
+            creator.style.color = 'var(--muted)';
+            creator.textContent = 'Created by ' + g.createdBy;
+            info.appendChild(title);
+            info.appendChild(count);
+            info.appendChild(br);
+            info.appendChild(creator);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Delete';
+            delBtn.addEventListener('click', () => adminDeleteGroup(gid));
+
+            row.appendChild(info);
+            row.appendChild(delBtn);
+            groupsTable.appendChild(row);
+        });
     }
 
-    gids.forEach(gid => {
-        const g = groups[gid];
-        const row = document.createElement('div');
-        row.style.cssText = 'padding:12px 0;border-bottom:1px solid #2a3942;display:flex;justify-content:space-between;align-items:center;gap:12px';
+    // Read Messages Log
+    const readBox = document.getElementById('readLogTable');
+    readBox.innerHTML = '';
+    const readMsgs = messages
+        .filter(m => (m.readBy || []).length > 0)
+        .sort((a, b) => b.time - a.time);
 
-        const info = document.createElement('div');
-        const title = document.createElement('strong');
-        title.textContent = g.name;
-        const count = document.createTextNode(' (' + g.members.length + ' members)');
-        const br = document.createElement('br');
-        const creator = document.createElement('small');
-        creator.style.color = 'var(--muted)';
-        creator.textContent = 'Created by ' + g.createdBy;
-        info.appendChild(title);
-        info.appendChild(count);
-        info.appendChild(br);
-        info.appendChild(creator);
+    if (readMsgs.length === 0) {
+        readBox.innerHTML = '<p style="color:var(--muted)">No messages have been read yet</p>';
+    } else {
+        readMsgs.forEach(m => {
+            const item = document.createElement('div');
+            item.className = 'admin-log-item';
+            const chatLabel = m.chatType === 'group' ? (groups[m.chatId]?.name || 'Group') : m.chatId;
+            item.innerHTML = `
+                <div><span class="badge-tag">${escapeHtml(m.from)} → ${escapeHtml(chatLabel)}</span> <small style="color:var(--muted)">${escapeHtml(formatTime(m.time))}</small></div>
+                <div style="margin:4px 0">"${escapeHtml(m.text)}"</div>
+                <small style="color:var(--blue-tick)">Read by: ${escapeHtml((m.readBy || []).join(', '))}</small>
+            `;
+            readBox.appendChild(item);
+        });
+    }
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn btn-danger btn-sm';
-        delBtn.textContent = 'Delete';
-        delBtn.addEventListener('click', () => adminDeleteGroup(gid));
-
-        row.appendChild(info);
-        row.appendChild(delBtn);
-        groupsTable.appendChild(row);
-    });
+    // Deleted Messages Log
+    const delBox = document.getElementById('deletedLogTable');
+    delBox.innerHTML = '';
+    if (deletedLog.length === 0) {
+        delBox.innerHTML = '<p style="color:var(--muted)">No deleted messages recorded yet</p>';
+    } else {
+        deletedLog.forEach(d => {
+            const item = document.createElement('div');
+            item.className = 'admin-log-item';
+            const readers = (d.readBy && d.readBy.length > 0) ? d.readBy.join(', ') : 'None';
+            item.innerHTML = `
+                <div><span class="badge-tag" style="color:#ffb4ab">Deleted by: ${escapeHtml(d.deletedBy)}</span> <small style="color:var(--muted)">${escapeHtml(formatTime(d.deletedAt))}</small></div>
+                <div style="margin:4px 0"><strong>${escapeHtml(d.from)}</strong> → ${escapeHtml(d.chatLabel)}: "${escapeHtml(d.text)}"</div>
+                <small style="color:var(--muted)">Read by before delete: ${escapeHtml(readers)}</small>
+            `;
+            delBox.appendChild(item);
+        });
+    }
 }
 
 function adminDeleteUser(u) {
@@ -1724,9 +2016,13 @@ function wipeEverything() {
                 localStorage.removeItem('wa_groups');
                 localStorage.removeItem('wa_messages');
                 localStorage.removeItem('wa_contacts');
+                localStorage.removeItem('wa_admin_avatar');
+                localStorage.removeItem('wa_deleted_log');
             } catch (e) {}
 
             users = {};
+            adminAvatar = '';
+            deletedLog = [];
             groups = {};
             messages = [];
             contacts = {};
@@ -1768,9 +2064,12 @@ window.addEventListener('storage', () => {
     users    = readStorage('wa_users', {});
     groups   = readStorage('wa_groups', {});
     messages = readStorage('wa_messages', []);
-    contacts = readStorage('wa_contacts', {});
+    contacts    = readStorage('wa_contacts', {});
+    adminAvatar = readStorage('wa_admin_avatar', '');
+    deletedLog  = readStorage('wa_deleted_log', []);
 
     if (!currentUser) return;
+    renderAvatarElement(document.getElementById('myAvatar'), 'user', currentUser.username);
     if (!currentUser.isAdmin && !users[currentUser.username]) {
         logout();
         return;
@@ -1823,6 +2122,18 @@ document.getElementById('profBackBtn').addEventListener('click', () => showView(
 document.getElementById('adminBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
 document.getElementById('settingsBackBtn').addEventListener('click', () => showView(activeChat ? 'chat' : 'empty'));
 document.getElementById('copyIdBtn').addEventListener('click', copyMyId);
+document.getElementById('uploadAvatarBtn').addEventListener('click', () => {
+    document.getElementById('avatarFileInput').click();
+});
+document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) handleAvatarUpload(file);
+    e.target.value = '';
+});
+document.getElementById('removeAvatarBtn').addEventListener('click', () => {
+    setMyAvatar('');
+    showToast('Reverted to initials', 'success');
+});
 document.getElementById('saveAboutBtn').addEventListener('click', saveAbout);
 document.getElementById('wipeBtn').addEventListener('click', wipeEverything);
 
@@ -1841,4 +2152,3 @@ document.getElementById('confirmOkBtn').addEventListener('click', () => {
 </script>
 </body>
 </html>
-```
