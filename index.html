@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Matrix Messenger - Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WhatsApp Clone - Matrix</title>
 <style>
     :root {
         --bg: #0b141a;
@@ -12,47 +12,21 @@
         --input: #2a3942;
         --green: #00a884;
         --green-dark: #008f72;
+        --outgoing: #005c4b;
         --text: #e9edef;
         --muted: #8696a0;
         --danger: #ea4335;
+        --blue-tick: #53bdeb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background: var(--bg);
         color: var(--text);
         height: 100vh;
         overflow: hidden;
     }
-
-    /* ========== COMMON ========== */
     .hidden { display: none !important; }
-    button { cursor: pointer; border: none; outline: none; }
-    input, select, textarea {
-        background: var(--input);
-        color: var(--text);
-        border: none;
-        border-radius: 8px;
-        padding: 12px 14px;
-        font-size: 15px;
-        width: 100%;
-    }
-    .btn {
-        background: var(--green);
-        color: white;
-        padding: 12px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: 0.2s;
-    }
-    .btn:hover { background: var(--green-dark); }
-    .btn-danger { background: var(--danger); }
-    .btn-danger:hover { background: #c5221f; }
-    .btn-outline {
-        background: transparent;
-        border: 1px solid var(--muted);
-        color: var(--text);
-    }
 
     /* ========== LOGIN ========== */
     #loginPage {
@@ -60,57 +34,89 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #0b141a, #1a2c34);
+        background: linear-gradient(160deg, #0b141a 0%, #1a2c34 100%);
     }
     .login-card {
         background: var(--header);
-        padding: 40px;
-        border-radius: 16px;
         width: 90%;
         max-width: 400px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        padding: 40px 30px;
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.5);
     }
     .login-card h1 {
         text-align: center;
         color: var(--green);
-        margin-bottom: 8px;
-        font-size: 1.8rem;
+        font-size: 1.9rem;
+        margin-bottom: 6px;
     }
-    .login-card p {
+    .login-card .subtitle {
         text-align: center;
         color: var(--muted);
-        margin-bottom: 25px;
         font-size: 14px;
+        margin-bottom: 28px;
     }
     .tabs {
         display: flex;
-        margin-bottom: 20px;
         background: var(--input);
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 4px;
+        margin-bottom: 22px;
     }
     .tab {
         flex: 1;
         text-align: center;
-        padding: 10px;
-        border-radius: 6px;
+        padding: 11px;
+        border-radius: 8px;
         cursor: pointer;
         font-weight: 500;
         color: var(--muted);
+        transition: 0.2s;
     }
     .tab.active {
         background: var(--green);
         color: white;
     }
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 16px; }
     .form-group label {
         display: block;
         font-size: 13px;
         color: var(--muted);
         margin-bottom: 6px;
     }
+    input {
+        width: 100%;
+        padding: 13px 15px;
+        background: var(--input);
+        border: none;
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 15px;
+        outline: none;
+    }
+    .btn {
+        background: var(--green);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.2s;
+    }
+    .btn:hover { background: var(--green-dark); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #c5221f; }
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 13px;
+        border-radius: 6px;
+        width: auto;
+    }
 
-    /* ========== MAIN LAYOUT ========== */
+    /* ========== MAIN APP ========== */
     #app {
         height: 100vh;
         display: flex;
@@ -118,156 +124,251 @@
 
     /* SIDEBAR */
     #sidebar {
-        width: 340px;
+        width: 380px;
         background: var(--panel);
-        border-right: 1px solid #2a3942;
+        border-right: 1px solid #222d34;
         display: flex;
         flex-direction: column;
     }
     #sidebar header {
         background: var(--header);
-        padding: 14px 16px;
+        padding: 12px 16px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        height: 60px;
     }
-    .user-info small { color: var(--muted); font-size: 12px; }
-    .sidebar-actions {
-        display: flex;
-        gap: 8px;
-    }
+    .user-brief strong { font-size: 16px; }
+    .user-brief small { color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; gap: 4px; }
     .icon-btn {
-        background: transparent;
-        color: var(--muted);
-        font-size: 18px;
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 20px;
+        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
     }
     .icon-btn:hover { background: var(--input); color: var(--text); }
 
-    #addContactBox {
-        padding: 12px;
+    #searchBox {
+        padding: 8px 12px;
         background: var(--header);
-        display: flex;
-        gap: 8px;
     }
+    #searchBox input {
+        background: var(--input);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
     #chatList {
         flex: 1;
         overflow-y: auto;
     }
     .chat-item {
-        padding: 12px 16px;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
+        padding: 12px 16px;
         cursor: pointer;
-        border-bottom: 1px solid #1f2c34;
+        border-bottom: 1px solid #1c272d;
         transition: 0.15s;
+        position: relative;
     }
     .chat-item:hover, .chat-item.active {
         background: var(--input);
     }
     .avatar {
-        width: 48px;
-        height: 48px;
+        width: 52px;
+        height: 52px;
         border-radius: 50%;
         background: var(--green);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: bold;
-        font-size: 16px;
+        font-weight: 600;
+        font-size: 18px;
         color: white;
         flex-shrink: 0;
     }
-    .chat-info { flex: 1; overflow: hidden; }
-    .chat-info h4 { font-size: 15px; margin-bottom: 2px; }
-    .chat-info p {
-        font-size: 13px;
+    .chat-meta {
+        flex: 1;
+        overflow: hidden;
+    }
+    .chat-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3px;
+    }
+    .chat-top h4 {
+        font-size: 16px;
+        font-weight: 500;
+    }
+    .chat-time {
+        font-size: 12px;
+        color: var(--muted);
+    }
+    .chat-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .last-msg {
+        font-size: 13.5px;
         color: var(--muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        max-width: 220px;
+    }
+    .unread {
+        background: var(--green);
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 6px;
     }
 
     /* CHAT AREA */
-    #mainArea {
+    #main {
         flex: 1;
         display: flex;
         flex-direction: column;
         background: var(--bg);
+        position: relative;
     }
     #chatHeader {
         background: var(--header);
-        padding: 10px 20px;
+        height: 60px;
+        padding: 0 16px;
         display: flex;
         align-items: center;
         gap: 14px;
-        border-bottom: 1px solid #2a3942;
+        border-bottom: 1px solid #222d34;
     }
+    #chatHeader .info h3 { font-size: 16px; font-weight: 500; }
+    #chatHeader .info small { color: var(--muted); font-size: 13px; }
+
     #messages {
         flex: 1;
         overflow-y: auto;
-        padding: 20px;
+        padding: 20px 60px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23182229' fill-opacity='0.35'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        gap: 3px;
+        background-color: #0b141a;
+        background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%231a2c34' fill-opacity='0.35'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40z'/%3E%3C/g%3E%3C/svg%3E");
     }
-    .message {
-        max-width: 65%;
-        padding: 8px 12px;
+
+    .date-sep {
+        text-align: center;
+        margin: 16px 0 10px;
+    }
+    .date-sep span {
+        background: var(--header);
+        color: var(--muted);
+        font-size: 12.5px;
+        padding: 5px 12px;
         border-radius: 8px;
-        font-size: 15px;
+    }
+
+    .msg {
+        max-width: 65%;
+        padding: 7px 10px 5px;
+        border-radius: 8px;
+        font-size: 14.5px;
         line-height: 1.4;
         position: relative;
+        margin-bottom: 2px;
+        word-wrap: break-word;
     }
-    .message.sent {
-        background: #005c4b;
+    .msg.sent {
+        background: var(--outgoing);
         align-self: flex-end;
         border-bottom-right-radius: 0;
     }
-    .message.received {
+    .msg.received {
         background: var(--header);
         align-self: flex-start;
         border-bottom-left-radius: 0;
     }
-    .message .meta {
+    .msg .meta {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        margin-top: 3px;
         font-size: 11px;
         color: var(--muted);
-        text-align: right;
-        margin-top: 3px;
     }
-    #inputBar {
+    .ticks { color: var(--muted); }
+    .ticks.read { color: var(--blue-tick); }
+
+    /* Message actions (Admin) */
+    .msg-actions {
+        position: absolute;
+        top: -8px;
+        right: 8px;
+        display: none;
+        gap: 4px;
+    }
+    .msg:hover .msg-actions { display: flex; }
+    .msg-actions button {
+        background: var(--header);
+        border: none;
+        color: var(--text);
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    #inputArea {
         background: var(--header);
         padding: 10px 16px;
         display: flex;
-        gap: 10px;
         align-items: center;
+        gap: 10px;
     }
     #msgInput {
         flex: 1;
+        background: var(--input);
         border-radius: 24px;
         padding: 12px 18px;
+        font-size: 15px;
+        border: none;
+        outline: none;
+        color: var(--text);
     }
     #sendBtn {
-        width: 46px;
-        height: 46px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
         background: var(--green);
+        border: none;
         color: white;
-        font-size: 18px;
+        font-size: 20px;
+        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    /* EMPTY STATE */
-    .empty {
+    /* EMPTY + ADMIN + SETTINGS */
+    .empty-state {
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -275,103 +376,88 @@
         justify-content: center;
         color: var(--muted);
         text-align: center;
-        padding: 40px;
     }
-    .empty h2 { color: var(--text); margin-bottom: 8px; }
+    .empty-state h2 { color: var(--text); margin-bottom: 8px; font-weight: 400; }
 
-    /* ========== ADMIN PANEL ========== */
-    #adminPanel {
+    #adminView, #settingsView {
         flex: 1;
         overflow-y: auto;
         padding: 25px;
         background: var(--bg);
     }
-    .admin-section {
+    .card {
         background: var(--header);
         border-radius: 12px;
         padding: 20px;
         margin-bottom: 20px;
     }
-    .admin-section h3 {
+    .card h3 {
         color: var(--green);
-        margin-bottom: 15px;
-        font-size: 1.2rem;
+        margin-bottom: 16px;
+        font-size: 1.15rem;
     }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-    }
-    th, td {
-        padding: 10px 12px;
-        text-align: left;
-        border-bottom: 1px solid #2a3942;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #2a3942; }
     th { color: var(--muted); font-weight: 500; }
-    .badge {
-        display: inline-block;
-        padding: 3px 8px;
-        border-radius: 12px;
-        font-size: 12px;
-        background: var(--green);
-        color: white;
-    }
-    .badge.admin { background: #f59e0b; }
 
-    /* ========== SETTINGS ========== */
-    #settingsPage {
-        flex: 1;
-        overflow-y: auto;
-        padding: 30px;
-        background: var(--bg);
-    }
-    .settings-card {
-        background: var(--header);
-        border-radius: 12px;
-        padding: 25px;
-        max-width: 500px;
-    }
-    .settings-card h2 {
-        margin-bottom: 20px;
+    /* Typing */
+    .typing {
+        font-size: 13px;
         color: var(--green);
+        padding: 4px 16px;
+        display: none;
     }
-    .setting-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 14px 0;
-        border-bottom: 1px solid #2a3942;
+
+    /* Context Menu */
+    .context-menu {
+        position: fixed;
+        background: var(--header);
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        z-index: 100;
+        min-width: 180px;
+        overflow: hidden;
+        display: none;
     }
-    .setting-row:last-child { border-bottom: none; }
+    .context-menu button {
+        width: 100%;
+        text-align: left;
+        padding: 12px 16px;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .context-menu button:hover { background: var(--input); }
+    .context-menu button.danger { color: var(--danger); }
 </style>
 </head>
 <body>
 
-<!-- ==================== LOGIN PAGE ==================== -->
+<!-- LOGIN -->
 <div id="loginPage">
     <div class="login-card">
-        <h1>Matrix Messenger</h1>
-        <p>Secure real-time messaging</p>
+        <h1>WhatsApp</h1>
+        <div class="subtitle">Matrix Edition</div>
 
         <div class="tabs">
             <div class="tab active" onclick="switchTab('login')">Login</div>
             <div class="tab" onclick="switchTab('register')">Register</div>
         </div>
 
-        <!-- Login Form -->
         <div id="loginForm">
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="loginUser" placeholder="Enter username">
+                <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
             </div>
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" id="loginPass" placeholder="Enter password">
+                <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
             </div>
-            <button class="btn" style="width:100%;margin-top:10px" onclick="doLogin()">Login</button>
+            <button class="btn" onclick="doLogin()">Log in</button>
         </div>
 
-        <!-- Register Form -->
         <div id="registerForm" class="hidden">
             <div class="form-group">
                 <label>Username</label>
@@ -385,155 +471,160 @@
                 <label>Confirm Password</label>
                 <input type="password" id="regPass2" placeholder="Confirm password">
             </div>
-            <button class="btn" style="width:100%;margin-top:10px" onclick="doRegister()">Create Account</button>
+            <button class="btn" onclick="doRegister()">Create account</button>
         </div>
     </div>
 </div>
 
-<!-- ==================== MAIN APP ==================== -->
+<!-- MAIN APP -->
 <div id="app" class="hidden">
     <!-- SIDEBAR -->
     <div id="sidebar">
         <header>
-            <div class="user-info">
+            <div class="user-brief">
                 <strong id="displayName">User</strong><br>
-                <small id="myIdText"></small>
+                <small id="myStatus">online</small>
             </div>
-            <div class="sidebar-actions">
-                <button class="icon-btn" title="Settings" onclick="showPage('settings')">⚙️</button>
-                <button class="icon-btn" title="Admin" id="adminBtn" onclick="showPage('admin')" style="display:none">👑</button>
+            <div class="header-actions">
+                <button class="icon-btn" title="New chat" onclick="promptAddContact()">💬</button>
+                <button class="icon-btn" title="Settings" onclick="showView('settings')">⚙️</button>
+                <button class="icon-btn" title="Admin" id="adminBtn" onclick="showView('admin')" style="display:none">👑</button>
                 <button class="icon-btn" title="Logout" onclick="logout()">⏻</button>
             </div>
         </header>
 
-        <div id="addContactBox">
-            <input type="text" id="newContact" placeholder="Enter username to chat">
-            <button class="btn" style="padding:0 16px" onclick="addContact()">+</button>
+        <div id="searchBox">
+            <input type="text" id="searchInput" placeholder="Search or start new chat" oninput="filterChats()">
         </div>
 
         <div id="chatList"></div>
     </div>
 
-    <!-- MAIN CONTENT AREA -->
-    <div id="mainArea">
-        <!-- Empty State -->
-        <div id="emptyState" class="empty">
-            <h2>Matrix Messenger</h2>
-            <p>Select a chat or add a contact to start messaging</p>
+    <!-- MAIN AREA -->
+    <div id="main">
+        <!-- Empty -->
+        <div id="emptyView" class="empty-state">
+            <div style="font-size:80px;margin-bottom:20px;opacity:0.3">💬</div>
+            <h2>WhatsApp Web</h2>
+            <p>Send and receive messages without keeping your phone online.<br>
+            Use WhatsApp on up to 4 linked devices and 1 phone at the same time.</p>
         </div>
 
-        <!-- Active Chat -->
+        <!-- Chat View -->
         <div id="chatView" class="hidden" style="height:100%;display:flex;flex-direction:column;">
             <div id="chatHeader">
                 <div class="avatar" id="chatAvatar">?</div>
-                <div>
-                    <h3 id="chatName">User</h3>
-                    <small style="color:var(--muted)" id="chatStatus">online</small>
+                <div class="info" style="flex:1">
+                    <h3 id="chatName">Contact</h3>
+                    <small id="chatStatus">online</small>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" title="Clear chat" onclick="clearChat()">🗑️</button>
+                    <button class="icon-btn" id="adminChatBtn" title="Admin actions" onclick="showChatAdminMenu()" style="display:none">⚙️</button>
                 </div>
             </div>
+
+            <div class="typing" id="typingIndicator">typing...</div>
+
             <div id="messages"></div>
-            <div id="inputBar">
-                <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendMessage()">
+
+            <div id="inputArea">
+                <input type="text" id="msgInput" placeholder="Type a message" autocomplete="off"
+                       onkeypress="if(event.key==='Enter')sendMessage()"
+                       oninput="handleTyping()">
                 <button id="sendBtn" onclick="sendMessage()">➤</button>
             </div>
         </div>
 
-        <!-- ADMIN PANEL -->
-        <div id="adminPanel" class="hidden">
-            <div class="admin-section">
-                <h3>👑 Admin Dashboard</h3>
-                <p style="color:var(--muted);margin-bottom:15px">Full control over the system</p>
-                <button class="btn btn-danger" onclick="deleteAllData()">Delete All Data</button>
+        <!-- ADMIN VIEW -->
+        <div id="adminView" class="hidden">
+            <div class="card">
+                <h3>👑 Admin Control Panel</h3>
+                <p style="color:var(--muted);margin-bottom:16px">You have full power over every user and message.</p>
+                <button class="btn btn-danger btn-sm" onclick="wipeEverything()">Delete Everything</button>
             </div>
 
-            <div class="admin-section">
+            <div class="card">
                 <h3>All Users</h3>
                 <table>
                     <thead>
-                        <tr>
-                            <th>Username</th>
-                            <th>Role</th>
-                            <th>Joined</th>
-                            <th>Action</th>
-                        </tr>
+                        <tr><th>Username</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
                     </thead>
                     <tbody id="usersTable"></tbody>
                 </table>
             </div>
 
-            <div class="admin-section">
-                <h3>All Messages</h3>
-                <div id="allMessages" style="max-height:400px;overflow-y:auto;"></div>
+            <div class="card">
+                <h3>Force Message</h3>
+                <div style="display:flex;gap:10px;margin-bottom:10px">
+                    <input type="text" id="forceFrom" placeholder="From username" style="flex:1">
+                    <input type="text" id="forceTo" placeholder="To username" style="flex:1">
+                </div>
+                <input type="text" id="forceText" placeholder="Message text" style="margin-bottom:10px">
+                <button class="btn btn-sm" onclick="forceMessage()">Send as User</button>
+            </div>
+
+            <div class="card">
+                <h3>Recent Messages</h3>
+                <div id="allMessagesBox" style="max-height:350px;overflow-y:auto"></div>
             </div>
         </div>
 
         <!-- SETTINGS -->
-        <div id="settingsPage" class="hidden">
-            <div class="settings-card">
-                <h2>⚙️ Settings</h2>
-
-                <div class="setting-row">
-                    <div>
-                        <strong>My Username</strong><br>
-                        <small style="color:var(--muted)" id="setUsername"></small>
-                    </div>
+        <div id="settingsView" class="hidden">
+            <div class="card" style="max-width:480px">
+                <h3>Settings</h3>
+                <div style="margin-bottom:16px">
+                    <strong>Username</strong><br>
+                    <span style="color:var(--muted)" id="setUsername"></span>
                 </div>
-
-                <div class="setting-row">
-                    <div>
-                        <strong>My ID</strong><br>
-                        <small style="color:var(--muted)" id="setId"></small>
-                    </div>
-                    <button class="btn-outline" style="padding:6px 12px;font-size:13px" onclick="copyId()">Copy</button>
+                <div style="margin-bottom:16px">
+                    <strong>My ID</strong><br>
+                    <span style="color:var(--muted)" id="setId"></span>
+                    <button class="btn btn-sm" style="margin-left:10px" onclick="copyMyId()">Copy</button>
                 </div>
-
-                <div class="setting-row">
-                    <div>
-                        <strong>Theme</strong><br>
-                        <small style="color:var(--muted)">Dark (default)</small>
-                    </div>
-                </div>
-
-                <div class="setting-row">
-                    <div>
-                        <strong>Clear My Chats</strong><br>
-                        <small style="color:var(--muted)">Delete only your messages</small>
-                    </div>
-                    <button class="btn btn-danger" style="padding:8px 14px;font-size:13px" onclick="clearMyChats()">Clear</button>
-                </div>
-
-                <div style="margin-top:25px">
-                    <button class="btn-outline" style="width:100%" onclick="showPage('chat')">← Back to Chats</button>
-                </div>
+                <button class="btn btn-danger btn-sm" onclick="clearMyData()">Clear My Chats</button>
+                <br><br>
+                <button class="btn btn-sm" onclick="showView('empty')">← Back</button>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Context Menu -->
+<div class="context-menu" id="contextMenu">
+    <button onclick="editMessage()">✏️ Edit message</button>
+    <button class="danger" onclick="deleteMessageForEveryone()">🗑️ Delete for everyone</button>
+    <button onclick="hideContext()">Cancel</button>
+</div>
+
 <script>
-// ==================== CONFIG ====================
+// ================== CONFIG ==================
 const ADMIN_USER = "aa";
 const ADMIN_PASS = "11";
-// ================================================
+// ============================================
 
-let currentUser = null;   // {username, isAdmin}
+let currentUser = null;
 let activeContact = null;
-let users = JSON.parse(localStorage.getItem('mm_users') || '{}');
-let messages = JSON.parse(localStorage.getItem('mm_messages') || '[]');
-let contacts = JSON.parse(localStorage.getItem('mm_contacts') || '{}'); // per user
+let selectedMsgId = null;
 
-// ---------- Helpers ----------
+let users     = JSON.parse(localStorage.getItem('wa_users') || '{}');
+let messages  = JSON.parse(localStorage.getItem('wa_messages') || '[]');
+let contacts  = JSON.parse(localStorage.getItem('wa_contacts') || '{}');
+let lastSeen  = JSON.parse(localStorage.getItem('wa_lastSeen') || '{}');
+
 function save() {
-    localStorage.setItem('mm_users', JSON.stringify(users));
-    localStorage.setItem('mm_messages', JSON.stringify(messages));
-    localStorage.setItem('mm_contacts', JSON.stringify(contacts));
+    localStorage.setItem('wa_users', JSON.stringify(users));
+    localStorage.setItem('wa_messages', JSON.stringify(messages));
+    localStorage.setItem('wa_contacts', JSON.stringify(contacts));
+    localStorage.setItem('wa_lastSeen', JSON.stringify(lastSeen));
 }
 
-function generateId() {
-    return 'MM-' + Math.random().toString(36).substr(2, 7).toUpperCase();
+function uid() {
+    return 'ID-' + Math.random().toString(36).substr(2, 8).toUpperCase();
 }
 
-// ---------- Tabs ----------
+// ---------- Auth ----------
 function switchTab(type) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     event.target.classList.add('active');
@@ -541,55 +632,41 @@ function switchTab(type) {
     document.getElementById('registerForm').classList.toggle('hidden', type !== 'register');
 }
 
-// ---------- Register ----------
 function doRegister() {
     const u = document.getElementById('regUser').value.trim().toLowerCase();
     const p = document.getElementById('regPass').value;
     const p2 = document.getElementById('regPass2').value;
 
-    if (!u || !p) return alert('Please fill all fields');
+    if (!u || !p) return alert('Fill all fields');
     if (p !== p2) return alert('Passwords do not match');
-    if (users[u]) return alert('Username already exists');
-    if (u === ADMIN_USER) return alert('This username is reserved');
+    if (users[u] || u === ADMIN_USER) return alert('Username not available');
 
-    users[u] = {
-        password: p,
-        id: generateId(),
-        created: Date.now(),
-        isAdmin: false
-    };
-    if (!contacts[u]) contacts[u] = [];
+    users[u] = { password: p, id: uid(), joined: Date.now() };
+    contacts[u] = [];
     save();
     alert('Account created! Please login.');
     switchTab('login');
     document.getElementById('loginUser').value = u;
 }
 
-// ---------- Login ----------
 function doLogin() {
     const u = document.getElementById('loginUser').value.trim().toLowerCase();
     const p = document.getElementById('loginPass').value;
 
-    // Admin check
     if (u === ADMIN_USER && p === ADMIN_PASS) {
         currentUser = { username: ADMIN_USER, isAdmin: true, id: 'ADMIN' };
         enterApp();
         return;
     }
-
-    // Normal user
     if (users[u] && users[u].password === p) {
-        currentUser = {
-            username: u,
-            isAdmin: false,
-            id: users[u].id
-        };
+        currentUser = { username: u, isAdmin: false, id: users[u].id };
         if (!contacts[u]) contacts[u] = [];
+        lastSeen[u] = Date.now();
+        save();
         enterApp();
         return;
     }
-
-    alert('Invalid username or password');
+    alert('Wrong username or password');
 }
 
 function enterApp() {
@@ -597,17 +674,18 @@ function enterApp() {
     document.getElementById('app').classList.remove('hidden');
 
     document.getElementById('displayName').textContent = currentUser.username + (currentUser.isAdmin ? ' (Admin)' : '');
-    document.getElementById('myIdText').textContent = 'ID: ' + currentUser.id;
-
-    // Show admin button only for admin
     document.getElementById('adminBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
+    document.getElementById('adminChatBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
 
-    renderContacts();
-    showPage('chat');
+    renderChatList();
+    showView('empty');
 }
 
-// ---------- Logout ----------
 function logout() {
+    if (currentUser && !currentUser.isAdmin) {
+        lastSeen[currentUser.username] = Date.now();
+        save();
+    }
     currentUser = null;
     activeContact = null;
     document.getElementById('app').classList.add('hidden');
@@ -616,90 +694,128 @@ function logout() {
     document.getElementById('loginPass').value = '';
 }
 
-// ---------- Pages ----------
-function showPage(page) {
-    document.getElementById('emptyState').classList.add('hidden');
-    document.getElementById('chatView').classList.add('hidden');
-    document.getElementById('adminPanel').classList.add('hidden');
-    document.getElementById('settingsPage').classList.add('hidden');
-
-    if (page === 'chat') {
-        if (activeContact) {
-            document.getElementById('chatView').classList.remove('hidden');
-            document.getElementById('chatView').style.display = 'flex';
-        } else {
-            document.getElementById('emptyState').classList.remove('hidden');
-        }
-    }
-    if (page === 'admin' && currentUser.isAdmin) {
-        document.getElementById('adminPanel').classList.remove('hidden');
+// ---------- Views ----------
+function showView(name) {
+    ['emptyView','chatView','adminView','settingsView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    if (name === 'chat' && activeContact) {
+        document.getElementById('chatView').classList.remove('hidden');
+        document.getElementById('chatView').style.display = 'flex';
+    } else if (name === 'admin') {
+        document.getElementById('adminView').classList.remove('hidden');
         renderAdmin();
-    }
-    if (page === 'settings') {
-        document.getElementById('settingsPage').classList.remove('hidden');
+    } else if (name === 'settings') {
+        document.getElementById('settingsView').classList.remove('hidden');
         document.getElementById('setUsername').textContent = currentUser.username;
         document.getElementById('setId').textContent = currentUser.id;
+    } else {
+        document.getElementById('emptyView').classList.remove('hidden');
     }
 }
 
-// ---------- Contacts ----------
-function addContact() {
-    const name = document.getElementById('newContact').value.trim().toLowerCase();
+// ---------- Contacts & Chat List ----------
+function promptAddContact() {
+    const name = prompt('Enter username to chat with:');
     if (!name) return;
-    if (name === currentUser.username) return alert('Cannot add yourself');
+    addContact(name.trim().toLowerCase());
+}
+
+function addContact(name) {
+    if (!name || name === currentUser.username) return;
     if (!users[name] && name !== ADMIN_USER) return alert('User not found');
 
-    const myContacts = contacts[currentUser.username] || [];
-    if (myContacts.includes(name)) return alert('Already in contacts');
-
-    myContacts.push(name);
-    contacts[currentUser.username] = myContacts;
-    save();
-    document.getElementById('newContact').value = '';
-    renderContacts();
+    const list = contacts[currentUser.username] || [];
+    if (!list.includes(name)) {
+        list.push(name);
+        contacts[currentUser.username] = list;
+        // also add reverse so both can see
+        if (!contacts[name]) contacts[name] = [];
+        if (!contacts[name].includes(currentUser.username)) {
+            contacts[name].push(currentUser.username);
+        }
+        save();
+    }
     openChat(name);
 }
 
-function renderContacts() {
-    const list = document.getElementById('chatList');
-    list.innerHTML = '';
+function renderChatList(filter = '') {
+    const box = document.getElementById('chatList');
+    box.innerHTML = '';
     const myContacts = contacts[currentUser.username] || [];
 
-    myContacts.forEach(name => {
-        const last = messages
-            .filter(m => (m.from === currentUser.username && m.to === name) ||
-                         (m.from === name && m.to === currentUser.username))
-            .sort((a,b) => b.time - a.time)[0];
+    // Sort by last message time
+    const sorted = myContacts.slice().sort((a, b) => {
+        const lastA = getLastMsg(a);
+        const lastB = getLastMsg(b);
+        return (lastB?.time || 0) - (lastA?.time || 0);
+    });
+
+    sorted.forEach(name => {
+        if (filter && !name.includes(filter)) return;
+
+        const last = getLastMsg(name);
+        const unread = messages.filter(m => m.from === name && m.to === currentUser.username && !m.read).length;
 
         const div = document.createElement('div');
         div.className = 'chat-item' + (activeContact === name ? ' active' : '');
         div.onclick = () => openChat(name);
+
+        const timeStr = last ? formatTime(last.time) : '';
+        const preview = last ? (last.from === currentUser.username ? 'You: ' : '') + last.text : 'No messages yet';
+
         div.innerHTML = `
             <div class="avatar">${name.slice(0,2).toUpperCase()}</div>
-            <div class="chat-info">
-                <h4>${name}</h4>
-                <p>${last ? last.text : 'No messages yet'}</p>
+            <div class="chat-meta">
+                <div class="chat-top">
+                    <h4>${name}</h4>
+                    <span class="chat-time">${timeStr}</span>
+                </div>
+                <div class="chat-bottom">
+                    <span class="last-msg">${preview}</span>
+                    \( {unread > 0 ? `<span class="unread"> \){unread}</span>` : ''}
+                </div>
             </div>
         `;
-        list.appendChild(div);
+        box.appendChild(div);
     });
 }
 
-// ---------- Chat ----------
+function getLastMsg(contact) {
+    return messages
+        .filter(m => (m.from === currentUser.username && m.to === contact) ||
+                     (m.from === contact && m.to === currentUser.username))
+        .sort((a,b) => b.time - a.time)[0];
+}
+
+function filterChats() {
+    renderChatList(document.getElementById('searchInput').value.trim().toLowerCase());
+}
+
+// ---------- Open Chat ----------
 function openChat(name) {
     activeContact = name;
-    showPage('chat');
-    document.getElementById('chatView').classList.remove('hidden');
-    document.getElementById('chatView').style.display = 'flex';
-    document.getElementById('emptyState').classList.add('hidden');
+    showView('chat');
+
+    // mark as read
+    messages.forEach(m => {
+        if (m.from === name && m.to === currentUser.username) m.read = true;
+    });
+    save();
 
     document.getElementById('chatName').textContent = name;
     document.getElementById('chatAvatar').textContent = name.slice(0,2).toUpperCase();
+
+    // status
+    const seen = lastSeen[name];
+    document.getElementById('chatStatus').textContent = seen ? 'last seen ' + formatTime(seen) : 'online';
+
     renderMessages();
-    renderContacts();
+    renderChatList();
     document.getElementById('msgInput').focus();
 }
 
+// ---------- Messages ----------
 function renderMessages() {
     const box = document.getElementById('messages');
     box.innerHTML = '';
@@ -709,11 +825,36 @@ function renderMessages() {
                      (m.from === activeContact && m.to === currentUser.username))
         .sort((a,b) => a.time - b.time);
 
+    let lastDate = '';
     chat.forEach(m => {
+        const d = new Date(m.time).toDateString();
+        if (d !== lastDate) {
+            lastDate = d;
+            const sep = document.createElement('div');
+            sep.className = 'date-sep';
+            sep.innerHTML = `<span>${formatDate(m.time)}</span>`;
+            box.appendChild(sep);
+        }
+
         const div = document.createElement('div');
-        div.className = 'message ' + (m.from === currentUser.username ? 'sent' : 'received');
+        div.className = 'msg ' + (m.from === currentUser.username ? 'sent' : 'received');
+        div.dataset.id = m.id;
+
         const time = new Date(m.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-        div.innerHTML = `\( {m.text}<div class="meta"> \){time}</div>`;
+        let ticks = '';
+        if (m.from === currentUser.username) {
+            ticks = m.read ? '<span class="ticks read">✓✓</span>' : '<span class="ticks">✓✓</span>';
+        }
+
+        div.innerHTML = `
+            ${m.edited ? '<small style="color:var(--muted);font-size:11px">(edited) </small>' : ''}
+            ${m.text}
+            <div class="meta">${time} ${ticks}</div>
+            ${currentUser.isAdmin ? `
+                <div class="msg-actions">
+                    <button onclick="event.stopPropagation();openContext(${m.id}, event)">⋮</button>
+                </div>` : ''}
+        `;
         box.appendChild(div);
     });
     box.scrollTop = box.scrollHeight;
@@ -728,128 +869,248 @@ function sendMessage() {
         from: currentUser.username,
         to: activeContact,
         text: text,
-        time: Date.now()
+        time: Date.now(),
+        read: false,
+        edited: false
     });
     save();
     document.getElementById('msgInput').value = '';
     renderMessages();
-    renderContacts();
+    renderChatList();
 }
 
-// ---------- Admin Functions ----------
-function renderAdmin() {
-    // Users table
-    const tbody = document.getElementById('usersTable');
-    tbody.innerHTML = '';
+// ---------- Admin Message Actions ----------
+function openContext(id, e) {
+    selectedMsgId = id;
+    const menu = document.getElementById('contextMenu');
+    menu.style.display = 'block';
+    menu.style.left = e.pageX + 'px';
+    menu.style.top = e.pageY + 'px';
+}
 
-    // Admin row
-    tbody.innerHTML += `
+function hideContext() {
+    document.getElementById('contextMenu').style.display = 'none';
+    selectedMsgId = null;
+}
+
+function editMessage() {
+    if (!selectedMsgId) return;
+    const msg = messages.find(m => m.id === selectedMsgId);
+    if (!msg) return;
+    const newText = prompt('Edit message:', msg.text);
+    if (newText === null || newText.trim() === '') return;
+    msg.text = newText.trim();
+    msg.edited = true;
+    save();
+    hideContext();
+    renderMessages();
+    renderChatList();
+}
+
+function deleteMessageForEveryone() {
+    if (!selectedMsgId) return;
+    if (!confirm('Delete this message for everyone?')) return;
+    messages = messages.filter(m => m.id !== selectedMsgId);
+    save();
+    hideContext();
+    renderMessages();
+    renderChatList();
+    if (currentUser.isAdmin) renderAdmin();
+}
+
+// ---------- Chat Admin ----------
+function clearChat() {
+    if (!activeContact) return;
+    if (!confirm('Clear this chat?')) return;
+    messages = messages.filter(m => 
+        !((m.from === currentUser.username && m.to === activeContact) ||
+          (m.from === activeContact && m.to === currentUser.username))
+    );
+    save();
+    renderMessages();
+    renderChatList();
+}
+
+function showChatAdminMenu() {
+    if (!currentUser.isAdmin || !activeContact) return;
+    const action = prompt(`Admin actions for ${activeContact}:\n1. Delete entire chat\n2. Clear chat\nEnter 1 or 2`);
+    if (action === '1') {
+        if (confirm('Delete entire chat permanently?')) {
+            messages = messages.filter(m => 
+                !((m.from === currentUser.username && m.to === activeContact) ||
+                  (m.from === activeContact && m.to === currentUser.username))
+            );
+            // remove from contacts
+            Object.keys(contacts).forEach(u => {
+                contacts[u] = (contacts[u] || []).filter(c => c !== activeContact && c !== currentUser.username);
+            });
+            save();
+            activeContact = null;
+            showView('empty');
+            renderChatList();
+        }
+    } else if (action === '2') {
+        clearChat();
+    }
+}
+
+// ---------- Admin Panel ----------
+function renderAdmin() {
+    // Users
+    const tbody = document.getElementById('usersTable');
+    tbody.innerHTML = `
         <tr>
             <td>aa</td>
-            <td><span class="badge admin">Admin</span></td>
+            <td><span style="color:#f59e0b">Admin</span></td>
             <td>-</td>
             <td>-</td>
         </tr>
     `;
-
     Object.keys(users).forEach(u => {
-        const user = users[u];
         tbody.innerHTML += `
             <tr>
                 <td>${u}</td>
-                <td><span class="badge">User</span></td>
-                <td>${new Date(user.created).toLocaleDateString()}</td>
+                <td>User</td>
+                <td>${new Date(users[u].joined).toLocaleDateString()}</td>
                 <td>
-                    <button class="btn btn-danger" style="padding:5px 10px;font-size:12px"
-                        onclick="deleteUser('${u}')">Delete</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteUser('${u}')">Delete</button>
                 </td>
             </tr>
         `;
     });
 
-    // All messages
-    const msgBox = document.getElementById('allMessages');
-    msgBox.innerHTML = '';
-    if (messages.length === 0) {
-        msgBox.innerHTML = '<p style="color:var(--muted)">No messages yet</p>';
-        return;
-    }
-    messages.slice().reverse().forEach(m => {
-        const time = new Date(m.time).toLocaleString();
-        msgBox.innerHTML += `
-            <div style="padding:10px;border-bottom:1px solid #2a3942;font-size:13px">
-                <strong>\( {m.from}</strong> → <strong> \){m.to}</strong><br>
+    // Messages
+    const box = document.getElementById('allMessagesBox');
+    box.innerHTML = '';
+    messages.slice().reverse().slice(0, 50).forEach(m => {
+        box.innerHTML += `
+            <div style="padding:10px 0;border-bottom:1px solid #2a3942;font-size:13px">
+                <strong>\( {m.from}</strong> → <strong> \){m.to}</strong>
+                ${m.edited ? '<small>(edited)</small>' : ''}<br>
                 ${m.text}<br>
-                <small style="color:var(--muted)">${time}</small>
-                <button class="btn btn-danger" style="padding:3px 8px;font-size:11px;float:right"
-                    onclick="deleteMessage(${m.id})">Delete</button>
+                <small style="color:var(--muted)">${new Date(m.time).toLocaleString()}</small>
+                <button class="btn btn-danger btn-sm" style="float:right" onclick="adminDeleteMsg(${m.id})">Delete</button>
             </div>
         `;
     });
 }
 
-function deleteUser(username) {
-    if (!confirm('Delete user ' + username + ' and all their messages?')) return;
-    delete users[username];
-    delete contacts[username];
-    messages = messages.filter(m => m.from !== username && m.to !== username);
+function deleteUser(u) {
+    if (!confirm('Delete user and all their messages?')) return;
+    delete users[u];
+    delete contacts[u];
+    messages = messages.filter(m => m.from !== u && m.to !== u);
+    Object.keys(contacts).forEach(k => {
+        contacts[k] = (contacts[k] || []).filter(c => c !== u);
+    });
     save();
     renderAdmin();
-    renderContacts();
+    renderChatList();
 }
 
-function deleteMessage(id) {
+function adminDeleteMsg(id) {
     messages = messages.filter(m => m.id !== id);
     save();
     renderAdmin();
     if (activeContact) renderMessages();
 }
 
-function deleteAllData() {
-    if (!confirm('WARNING: This will delete ALL users and messages. Continue?')) return;
-    if (!confirm('Are you absolutely sure?')) return;
-    localStorage.removeItem('mm_users');
-    localStorage.removeItem('mm_messages');
-    localStorage.removeItem('mm_contacts');
-    users = {};
-    messages = [];
-    contacts = {};
-    alert('All data deleted');
+function forceMessage() {
+    const from = document.getElementById('forceFrom').value.trim().toLowerCase();
+    const to   = document.getElementById('forceTo').value.trim().toLowerCase();
+    const text = document.getElementById('forceText').value.trim();
+    if (!from || !to || !text) return alert('Fill all fields');
+
+    messages.push({
+        id: Date.now() + Math.random(),
+        from, to, text,
+        time: Date.now(),
+        read: false,
+        edited: false
+    });
+    // make sure they are contacts
+    if (!contacts[from]) contacts[from] = [];
+    if (!contacts[to]) contacts[to] = [];
+    if (!contacts[from].includes(to)) contacts[from].push(to);
+    if (!contacts[to].includes(from)) contacts[to].push(from);
+
+    save();
+    alert('Message sent');
+    document.getElementById('forceText').value = '';
+    renderAdmin();
+}
+
+function wipeEverything() {
+    if (!confirm('DELETE ALL USERS AND MESSAGES?')) return;
+    if (!confirm('This cannot be undone. Continue?')) return;
+    localStorage.removeItem('wa_users');
+    localStorage.removeItem('wa_messages');
+    localStorage.removeItem('wa_contacts');
+    localStorage.removeItem('wa_lastSeen');
+    users = {}; messages = []; contacts = {}; lastSeen = {};
+    alert('Everything deleted');
     logout();
 }
 
-// ---------- Settings ----------
-function copyId() {
-    navigator.clipboard.writeText(currentUser.id);
-    alert('ID copied!');
+// ---------- Helpers ----------
+function formatTime(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) {
+        return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    }
+    return d.toLocaleDateString([], {day:'numeric', month:'short'});
+}
+function formatDate(ts) {
+    const d = new Date(ts);
+    const today = new Date();
+    if (d.toDateString() === today.toDateString()) return 'Today';
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString([], {day:'numeric', month:'long', year:'numeric'});
 }
 
-function clearMyChats() {
-    if (!confirm('Delete all your messages?')) return;
+function copyMyId() {
+    navigator.clipboard.writeText(currentUser.id);
+    alert('ID copied');
+}
+function clearMyData() {
+    if (!confirm('Clear all your messages?')) return;
     messages = messages.filter(m => m.from !== currentUser.username && m.to !== currentUser.username);
     save();
+    alert('Done');
     if (activeContact) renderMessages();
-    alert('Your chats cleared');
 }
 
-// ---------- Real-time sync across tabs ----------
+// Typing simulation
+let typingTimeout;
+function handleTyping() {
+    // simple simulation - in real app would broadcast
+}
+
+// Multi-tab sync
 window.addEventListener('storage', e => {
-    if (e.key === 'mm_messages') {
-        messages = JSON.parse(e.newValue || '[]');
+    if (['wa_messages','wa_users','wa_contacts','wa_lastSeen'].includes(e.key)) {
+        users    = JSON.parse(localStorage.getItem('wa_users') || '{}');
+        messages = JSON.parse(localStorage.getItem('wa_messages') || '[]');
+        contacts = JSON.parse(localStorage.getItem('wa_contacts') || '{}');
+        lastSeen = JSON.parse(localStorage.getItem('wa_lastSeen') || '{}');
+        renderChatList();
         if (activeContact) renderMessages();
-        renderContacts();
-        if (currentUser?.isAdmin) renderAdmin();
-    }
-    if (e.key === 'mm_users' || e.key === 'mm_contacts') {
-        users = JSON.parse(localStorage.getItem('mm_users') || '{}');
-        contacts = JSON.parse(localStorage.getItem('mm_contacts') || '{}');
-        renderContacts();
         if (currentUser?.isAdmin) renderAdmin();
     }
 });
 
-// Enter key support
-document.getElementById('loginPass').addEventListener('keypress', e => {
+// Close context on click outside
+document.addEventListener('click', e => {
+    if (!e.target.closest('.context-menu') && !e.target.closest('.msg-actions')) {
+        hideContext();
+    }
+});
+
+// Enter key
+document.getElementById('loginPass')?.addEventListener('keypress', e => {
     if (e.key === 'Enter') doLogin();
 });
 </script>
