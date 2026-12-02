@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -926,13 +927,18 @@ let deletedLog  = readStorage('wa_deleted_log', []);
 
 const PRESET_AVATARS = ['🧑', '👩', '👨', '🦊', '🐱', '🐼', '🚀', '⚡', '🎧', '🌟'];
 
-function save() {
+const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('wa_matrix_live') : null;
+
+function save(broadcast = true) {
     writeStorage('wa_users', users);
     writeStorage('wa_groups', groups);
     writeStorage('wa_messages', messages);
     writeStorage('wa_contacts', contacts);
     writeStorage('wa_admin_avatar', adminAvatar);
     writeStorage('wa_deleted_log', deletedLog);
+    if (broadcast && liveChannel) {
+        try { liveChannel.postMessage({ type: 'sync', at: Date.now() }); } catch (e) {}
+    }
 }
 
 function getUserAvatar(username) {
@@ -2060,10 +2066,10 @@ function escapeHtml(text) {
 }
 
 // Multi-tab real-time sync
-window.addEventListener('storage', () => {
-    users    = readStorage('wa_users', {});
-    groups   = readStorage('wa_groups', {});
-    messages = readStorage('wa_messages', []);
+function syncFromStorage() {
+    users       = readStorage('wa_users', {});
+    groups      = readStorage('wa_groups', {});
+    messages    = readStorage('wa_messages', []);
     contacts    = readStorage('wa_contacts', {});
     adminAvatar = readStorage('wa_admin_avatar', '');
     deletedLog  = readStorage('wa_deleted_log', []);
@@ -2075,13 +2081,32 @@ window.addEventListener('storage', () => {
         return;
     }
 
+    if (activeChat && !document.getElementById('chatView').classList.contains('hidden')) {
+        let changed = false;
+        messages.forEach(m => {
+            if (isMessageInChat(m, activeChat.type, activeChat.id) && m.from !== currentUser.username) {
+                if (!m.readBy) m.readBy = [];
+                if (!m.readBy.includes(currentUser.username)) {
+                    m.readBy.push(currentUser.username);
+                    changed = true;
+                }
+            }
+        });
+        if (changed) save(true);
+    }
+
     filterChats();
     if (activeChat) renderMessages();
     if (!document.getElementById('everyoneView').classList.contains('hidden')) renderEveryone();
     if (currentUser.isAdmin && !document.getElementById('adminView').classList.contains('hidden')) {
         renderAdmin();
     }
-});
+}
+
+window.addEventListener('storage', syncFromStorage);
+if (liveChannel) {
+    liveChannel.addEventListener('message', syncFromStorage);
+}
 
 // Event bindings
 document.getElementById('tabLogin').addEventListener('click', () => switchTab('login'));
@@ -2152,3 +2177,4 @@ document.getElementById('confirmOkBtn').addEventListener('click', () => {
 </script>
 </body>
 </html>
+```
